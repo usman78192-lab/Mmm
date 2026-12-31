@@ -1,0 +1,3465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Royal L Club</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #8e8d98;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: #f6f7fb;
+      position: relative;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.25);
+      padding-bottom: 86px;
+      overflow-x: hidden;
+    }
+
+    /* Aviator-only mode: keep exact 480px mobile shell width & hide bottom nav */
+    body.aviator-fullscreen {
+      background-color: #0e0e0e;
+    }
+    body.aviator-fullscreen .app-shell {
+      max-width: 480px !important;
+      width: 100% !important;
+      min-height: 100vh !important;
+      margin: 0 auto !important;
+      padding-bottom: 0 !important;
+      box-shadow: 0 0 36px rgba(0, 0, 0, 0.45) !important;
+      background-color: #0e0e0e !important;
+    }
+    body.aviator-fullscreen nav {
+      display: none !important;
+    }
+    body.aviator-fullscreen #view-aviator {
+      min-height: 100vh;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marquee 22s linear infinite;
+    }
+
+    .carousel-track {
+      display: flex;
+      width: 300%;
+      transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .carousel-slide {
+      width: 33.3333%;
+      flex-shrink: 0;
+    }
+
+    .wheel-fab {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #f97316 0deg 45deg,
+        #fde047 45deg 90deg,
+        #fb923c 90deg 135deg,
+        #fef08a 135deg 180deg,
+        #f97316 180deg 225deg,
+        #fde047 225deg 270deg,
+        #fb923c 270deg 315deg,
+        #fef08a 315deg 360deg
+      );
+      border: 3px solid #ef4444;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.42), inset 0 0 0 2px #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .wheel-fab:active { transform: scale(0.92); }
+    .wheel-go {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #fff;
+    }
+
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .rl-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    #phonepe-toast {
+      position: fixed;
+      top: -160px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      z-index: 9999;
+      transition: top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    #phonepe-toast.show { top: 14px; pointer-events: auto; }
+
+    @keyframes spinWheel {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(1080deg); }
+    }
+    .spin-animate { animation: spinWheel 2.2s cubic-bezier(0.17, 0.67, 0.12, 0.99) forwards; }
+
+    /* =====================================================================
+       SCOPED AVIATOR CRASH GAME STYLES (#view-aviator)
+       ===================================================================== */
+    #view-aviator {
+      --bg-body: #0e0e0e;
+      --bg-header: #1b1c1d;
+      --bg-panel: #1b1c1d;
+      --bg-input: #0e0e0e;
+      --bg-row: #141516;
+      --bg-row-win: #123405;
+      --border-win: rgba(40, 169, 9, 0.55);
+      --border-subtle: #2c2d30;
+      --text-main: #ffffff;
+      --text-muted: #9b9ca1;
+      --accent-red: #e50539;
+      --accent-green: #28a909;
+      --accent-green-hover: #31c40e;
+      --accent-orange: #d07206;
+      --accent-orange-hover: #e8820b;
+      --accent-yellow: #e6a200;
+      --pill-blue: #34b4ff;
+      --pill-purple: #913ef8;
+      --pill-pink: #c017b4;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      min-height: calc(100vh - 86px);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #view-aviator .av-header {
+      background-color: var(--bg-header);
+      height: 48px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #000;
+      position: relative;
+      z-index: 60;
+    }
+
+    #view-aviator .av-header-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    #view-aviator .av-back-btn {
+      background: #26282a;
+      border: 1px solid #35373b;
+      color: #e5e7eb;
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #view-aviator .av-logo {
+      color: var(--accent-red);
+      font-size: 19px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: -0.5px;
+      user-select: none;
+    }
+
+    #view-aviator .before-crash-indicator {
+      font-size: 9px;
+      font-weight: 600;
+      color: #6b7280;
+      background-color: #26282a;
+      padding: 1px 4px;
+      border-radius: 3px;
+      opacity: 0.18;
+      letter-spacing: 0.2px;
+      user-select: none;
+      margin-top: 2px;
+      transition: opacity 0.2s ease, color 0.2s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    #view-aviator .before-crash-indicator:hover {
+      opacity: 0.72;
+      color: #cbd5e1;
+    }
+
+    #view-aviator .how-to-play-btn {
+      background-color: var(--accent-yellow);
+      color: #1b1c1d;
+      border: none;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    #view-aviator .av-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    #view-aviator .balance-box {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #view-aviator .balance-value {
+      color: var(--accent-green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    #view-aviator .balance-currency {
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    /* History Bar & Overlay */
+    #view-aviator .history-section {
+      position: relative;
+      z-index: 50;
+      background-color: #121314;
+      border-bottom: 1px solid #000;
+    }
+
+    #view-aviator .history-bar-wrap {
+      display: flex;
+      align-items: center;
+      height: 34px;
+      padding: 0 8px 0 10px;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #view-aviator .history-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+    #view-aviator .history-bar::-webkit-scrollbar { display: none; }
+
+    #view-aviator .history-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background-color: #1f2022;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    #view-aviator .pill-blue { color: var(--pill-blue); }
+    #view-aviator .pill-purple { color: var(--pill-purple); }
+    #view-aviator .pill-pink { color: var(--pill-pink); }
+
+    #view-aviator .history-toggle-btn {
+      background-color: #242629;
+      border: 1px solid #323438;
+      color: #c7c9cf;
+      border-radius: 999px;
+      height: 22px;
+      padding: 0 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #view-aviator .history-caret {
+      font-size: 9px;
+      line-height: 1;
+      color: #9b9ca1;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    #view-aviator .history-section.open .history-caret {
+      color: var(--accent-red);
+      transform: rotate(180deg);
+    }
+
+    #view-aviator .round-history-overlay {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: #1b1c1e;
+      border-bottom: 1px solid #2e3034;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+      padding: 8px 10px 12px;
+      z-index: 55;
+    }
+    #view-aviator .history-section.open .round-history-overlay { display: block; }
+
+    #view-aviator .round-history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    #view-aviator .round-history-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #d1d3d8;
+      text-transform: uppercase;
+    }
+
+    #view-aviator .round-history-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    /* Main Container */
+    #view-aviator .av-main-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    #view-aviator .av-game-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #view-aviator .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 270px;
+      background-color: #0e0e0e;
+      border-radius: 14px;
+      border: 1px solid #26272a;
+      overflow: hidden;
+    }
+
+    #view-aviator .canvas-corner-meta {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: rgba(180, 184, 192, 0.72);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #view-aviator canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #view-aviator .canvas-overlay-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 16px;
+      z-index: 3;
+    }
+
+    #view-aviator .multiplier-display {
+      font-size: 52px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    #view-aviator .multiplier-display.crashed { color: var(--accent-red); }
+
+    #view-aviator .flew-away-text {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      display: none;
+    }
+
+    #view-aviator .waiting-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 220px;
+    }
+
+    #view-aviator .waiting-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    #view-aviator .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: #2b2c2f;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #view-aviator .progress-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--accent-red);
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    /* Aviator Toast */
+    .av-toast-container {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9995;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+      max-width: 456px;
+    }
+    .av-toast {
+      background-color: #197704;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      border: 1px solid #45d124;
+      animation: fadeSlide 0.25s ease;
+      white-space: nowrap;
+    }
+    .av-toast.error {
+      background-color: #9e0b22;
+      border-color: #ff3b5c;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dual Betting Panels (stacked cleanly for 480px mobile shell) */
+    #view-aviator .bet-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #view-aviator .bet-panel {
+      background-color: var(--bg-panel);
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid #26272a;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #view-aviator .panel-tabs {
+      display: flex;
+      justify-content: center;
+      background-color: var(--bg-input);
+      border-radius: 999px;
+      padding: 3px;
+      width: 160px;
+      margin: 0 auto;
+    }
+
+    #view-aviator .panel-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    #view-aviator .panel-tab.active {
+      background-color: #2c2d30;
+      color: #ffffff;
+    }
+
+    #view-aviator .bet-controls-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    #view-aviator .amount-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    #view-aviator .spinner {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px 6px;
+      height: 36px;
+    }
+
+    #view-aviator .spinner-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid #45474b;
+      background-color: #1f2023;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    #view-aviator .amount-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      width: 100%;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #view-aviator .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+    }
+
+    #view-aviator .preset-btn {
+      background-color: #141516;
+      border: 1px solid #2b2c2f;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    #view-aviator .preset-btn:hover { background-color: #252629; color: #fff; }
+
+    #view-aviator .action-btn {
+      flex: 1.1;
+      border: none;
+      border-radius: 14px;
+      background-color: var(--accent-green);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      line-height: 1.25;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25);
+    }
+    #view-aviator .action-btn.cancel,
+    #view-aviator .action-btn.waiting-bet { background-color: #cb011a; }
+    #view-aviator .action-btn.cashout { background-color: var(--accent-orange); }
+
+    #view-aviator .action-sub {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    #view-aviator .auto-row {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #2b2c2f;
+      padding-top: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    #view-aviator .auto-row.visible { display: flex; }
+
+    #view-aviator .auto-toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #view-aviator .auto-input {
+      width: 60px;
+      background-color: var(--bg-input);
+      border: 1px solid #3c3e42;
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 6px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 11px;
+      outline: none;
+    }
+
+    /* Live Bets & Top Records */
+    #view-aviator .left-sidebar {
+      background-color: var(--bg-panel);
+      border-radius: 14px;
+      border: 1px solid #26272a;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 320px;
+    }
+
+    #view-aviator .sidebar-tabs {
+      display: flex;
+      background-color: var(--bg-input);
+      border-radius: 999px;
+      padding: 3px;
+      margin: 10px auto 6px;
+      width: calc(100% - 24px);
+      max-width: 280px;
+    }
+
+    #view-aviator .sidebar-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    #view-aviator .sidebar-tab.active {
+      background-color: #2c2d30;
+      color: #fff;
+    }
+
+    #view-aviator .top-filters {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 0 10px 8px;
+      border-bottom: 1px solid #2b2c2f;
+    }
+    #view-aviator .top-filters.visible { display: flex; }
+
+    #view-aviator .sub-pill-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: var(--bg-input);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    #view-aviator .sub-pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    #view-aviator .sub-pill-btn.active {
+      background-color: #2c2d30;
+      color: #ffffff;
+    }
+
+    #view-aviator .bets-count-header {
+      padding: 4px 12px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid #2b2c2f;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #view-aviator .bets-table-header {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.7fr 1fr;
+      padding: 6px 12px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    #view-aviator .bets-table-header span:nth-child(2),
+    #view-aviator .bets-table-header span:nth-child(4) { text-align: right; }
+    #view-aviator .bets-table-header span:nth-child(3) { text-align: center; }
+
+    #view-aviator .top-table-header {
+      display: none;
+      grid-template-columns: 1.2fr 1fr 24px;
+      padding: 6px 12px;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    #view-aviator .top-table-header span:nth-child(2) {
+      text-align: right;
+      padding-right: 8px;
+    }
+
+    #view-aviator .bets-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 360px;
+    }
+
+    #view-aviator .bet-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.7fr 1fr;
+      align-items: center;
+      background-color: var(--bg-row);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    #view-aviator .bet-row.won {
+      background-color: var(--bg-row-win);
+      border-color: var(--border-win);
+    }
+
+    #view-aviator .top-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 24px;
+      align-items: center;
+      background-color: var(--bg-row);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    #view-aviator .top-datetime { color: #c7c9cf; font-weight: 500; }
+    #view-aviator .top-x { text-align: right; color: var(--pill-pink); font-weight: 800; padding-right: 8px; }
+    #view-aviator .shield-icon { display: flex; align-items: center; justify-content: center; color: #6b7280; }
+
+    #view-aviator .bot-user {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #c7c9cf;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #view-aviator .bot-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #fff;
+    }
+    #view-aviator .bot-amount { text-align: right; font-weight: 700; color: #e4e5e8; }
+    #view-aviator .bot-mult { text-align: center; }
+    #view-aviator .mult-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background-color: #0e0e0e;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    #view-aviator .bot-cashout { text-align: right; font-weight: 700; color: #e4e5e8; }
+    #view-aviator .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Aviator How to Play Modal */
+    .av-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9996;
+      padding: 16px;
+    }
+    .av-modal-backdrop.open { display: flex; }
+    .av-modal-card {
+      background-color: #1b1c1d;
+      border: 1px solid #333539;
+      border-radius: 16px;
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      color: #fff;
+    }
+    .av-modal-card h3 { font-size: 17px; margin-bottom: 10px; color: #e6a200; font-weight: 800; }
+    .av-modal-card p { font-size: 13px; line-height: 1.5; color: #d1d3d8; margin-bottom: 10px; }
+    .av-modal-close {
+      background-color: #e50539;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Aviator Toast notifications -->
+  <div class="av-toast-container" id="toastContainer"></div>
+
+  <!-- Aviator How to Play Modal -->
+  <div class="av-modal-backdrop" id="howToPlayModal">
+    <div class="av-modal-card">
+      <h3>How to play Aviator</h3>
+      <p>1. Place a bet before the round starts (maximum <strong>8,000.00 INR</strong> per panel). You can use both panels independently.</p>
+      <p>2. Watch the lucky red plane take off and the multiplier climb higher and higher.</p>
+      <p>3. Click <strong>CASH OUT</strong> before the plane flies away to win your bet multiplied by the current X.</p>
+      <button class="av-modal-close" id="closeModalBtn">Got it</button>
+    </div>
+  </div>
+
+  <!-- PhonePe Slide-Down Notification Toast -->
+  <div id="phonepe-toast">
+    <div class="bg-white rounded-2xl shadow-2xl border border-purple-200 p-3.5 flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-[#5F259F] flex items-center justify-center flex-shrink-0 shadow-sm">
+        <span class="text-white font-black text-xl leading-none">पे</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] font-extrabold text-[#5F259F] uppercase tracking-wide">PhonePe Credit</p>
+          <span class="text-[10px] text-gray-400 font-medium">just now</span>
+        </div>
+        <p id="phonepe-toast-msg" class="text-sm font-bold text-gray-900 truncate mt-0.5">₹0.00 received via PhonePe</p>
+        <p class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
+          <i class="fa-solid fa-circle-check text-[10px]"></i> Withdrawal Successful
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- General Toast -->
+  <div id="app-toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[9990] hidden">
+    <div class="bg-gray-900/90 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+      <span id="app-toast-text">Done</span>
+    </div>
+  </div>
+
+  <!-- Processing Overlay -->
+  <div id="processing-overlay" class="fixed inset-0 z-[9950] hidden items-center justify-center bg-black/45 backdrop-blur-[1px]">
+    <div class="bg-gray-900/95 text-white rounded-2xl px-7 py-5 flex flex-col items-center gap-3 shadow-2xl max-w-[270px] text-center">
+      <div class="rl-spinner"></div>
+      <span id="processing-title" class="text-sm font-bold tracking-wide">Processing...</span>
+      <span id="processing-subtitle" class="text-[11px] text-gray-300 hidden"></span>
+    </div>
+  </div>
+
+  <!-- Hidden Owner Password Modal (No Hints) -->
+  <div id="owner-auth-modal" class="fixed inset-0 z-[9985] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl w-full max-w-[340px] p-5 shadow-2xl space-y-3 border border-gray-100">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-gray-800">Owner Access</h3>
+        <button type="button" onclick="closeOwnerAuthModal()" class="w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+      <input id="owner-pass-input" type="password" inputmode="numeric" placeholder="Enter password"
+        class="w-full bg-gray-50 border border-gray-200 focus:border-[#5F259F] rounded-xl px-3.5 py-2.5 text-sm font-bold text-gray-800 outline-none tracking-widest" />
+      <div id="owner-auth-err" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+      <button type="button" onclick="verifyOwnerPassword()" class="w-full py-2.5 rounded-full bg-[#5F259F] hover:bg-[#4c1d95] text-white font-bold text-xs shadow active:scale-95 transition">
+        Unlock
+      </button>
+    </div>
+  </div>
+
+  <!-- Owner Panel Modal (Profile Photo, Upload QR from Gallery & Edit UPI ID) -->
+  <div id="owner-panel-modal" class="fixed inset-0 z-[9986] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl w-full max-w-[380px] p-5 shadow-2xl space-y-4 border border-purple-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-[#5F259F] text-white flex items-center justify-center text-xs"><i class="fa-solid fa-shield-halved"></i></span>
+          <h3 class="text-sm font-black text-gray-800">Owner Panel</h3>
+        </div>
+        <button type="button" onclick="closeOwnerPanel()" class="w-7 h-7 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <!-- Account Profile Photo Upload (Syncs to UID | 25728221) -->
+      <div class="bg-purple-50/60 border border-purple-100 rounded-xl p-3 space-y-2">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-full border-2 border-[#5F259F] overflow-hidden bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
+            <img id="owner-avatar-preview" src="" alt="Profile Preview" class="w-full h-full object-cover hidden" />
+            <span id="owner-avatar-empty" class="text-[#5F259F] font-black text-sm">RL</span>
+          </div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <label class="block text-xs font-bold text-gray-800">Account Profile Photo</label>
+            <input id="owner-avatar-file" type="file" accept="image/*" onchange="handleOwnerAvatarUpload(event)"
+              class="w-full text-[11px] text-gray-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#5F259F] file:text-white hover:file:bg-[#4c1d95]" />
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" onclick="resetOwnerAvatar()" class="text-[11px] font-bold text-red-600 hover:underline">
+            Reset Profile Photo
+          </button>
+        </div>
+      </div>
+
+      <!-- Live QR Preview -->
+      <div class="flex flex-col items-center bg-gray-50 border border-dashed border-gray-300 rounded-xl p-3">
+        <img id="owner-qr-preview" src="" alt="QR Preview" class="w-36 h-36 object-contain rounded-lg hidden bg-white p-1 border border-gray-200" />
+        <div id="owner-qr-empty" class="text-[11px] text-gray-400 font-medium py-8 text-center">
+          <i class="fa-solid fa-qrcode text-2xl mb-1 block text-gray-300"></i>
+          No custom QR uploaded
+        </div>
+        <div id="owner-upi-preview" class="mt-2 text-[11px] font-mono font-bold text-[#5F259F] bg-purple-50 px-2.5 py-1 rounded-full">repair123456789@ybl</div>
+      </div>
+
+      <!-- Upload QR from Gallery -->
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-gray-700">Upload QR Code (Gallery)</label>
+        <input id="owner-qr-file" type="file" accept="image/*" onchange="handleOwnerQrUpload(event)"
+          class="w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-[#5F259F] hover:file:bg-purple-100" />
+      </div>
+
+      <!-- Edit UPI ID -->
+      <div class="space-y-1.5">
+        <label for="owner-upi-input" class="block text-xs font-bold text-gray-700">Deposit / Withdraw UPI ID</label>
+        <input id="owner-upi-input" type="text" placeholder="Enter UPI ID" oninput="updateOwnerUpiPreview(this.value)"
+          class="w-full bg-gray-50 border border-gray-200 focus:border-[#5F259F] rounded-xl px-3.5 py-2.5 text-sm font-bold text-gray-800 font-mono outline-none" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="resetOwnerQr()" class="py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs active:scale-95 transition">
+          Reset QR
+        </button>
+        <button type="button" onclick="saveOwnerSettings()" class="py-2.5 rounded-full bg-[#5F259F] hover:bg-[#4c1d95] text-white font-bold text-xs shadow active:scale-95 transition">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Illegal Bidding Modal (3rd Withdrawal Cycle) -->
+  <div id="illegal-modal" class="fixed inset-0 z-[9980] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl w-full max-w-[380px] p-5 shadow-2xl text-center space-y-3 border border-red-100">
+      <div class="w-14 h-14 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center">
+        <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+      </div>
+      <h3 class="text-base font-black text-red-600">Illegal Bidding Detected</h3>
+      <p class="text-xs text-gray-600 leading-relaxed">
+        Your 3rd withdrawal failed due to illegal bidding activity.
+      </p>
+      <div class="bg-red-50 border border-red-100 rounded-xl p-3 text-left text-[11px] text-red-800 space-y-1.5">
+        <div class="flex justify-between"><span>Penalty Applied:</span><strong>Attempted Amount Deducted</strong></div>
+        <div class="flex justify-between"><span>Turnover Required:</span><strong>₹10,000 Net-Bet</strong></div>
+        <div class="flex justify-between"><span>Withdrawal Lock:</span><strong>6 Hours</strong></div>
+      </div>
+      <button type="button" onclick="closeIllegalModal()" class="w-full py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow active:scale-95 transition">
+        I Understand
+      </button>
+    </div>
+  </div>
+
+  <!-- Get ₹500 Wheel Modal -->
+  <div id="wheel-modal" class="fixed inset-0 z-[9970] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+    <div class="bg-gradient-to-b from-[#dc2626] to-[#991b1b] text-white rounded-3xl w-full max-w-[360px] p-5 shadow-2xl text-center relative space-y-3">
+      <button type="button" onclick="closeWheelModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <span class="inline-block bg-yellow-400 text-gray-900 text-[10px] font-black px-3 py-0.5 rounded-full uppercase">Daily Spin Bonus</span>
+      <h3 class="text-xl font-black">Get ₹500</h3>
+      <p class="text-xs text-red-100">Spin the Wheel of Fortune to claim your demo bonus directly into your wallet.</p>
+      <div class="py-2 flex justify-center">
+        <div id="modal-wheel" class="w-36 h-36 rounded-full border-4 border-yellow-300 shadow-xl flex items-center justify-center" style="background: conic-gradient(#ef4444 0deg 60deg, #facc15 60deg 120deg, #f97316 120deg 180deg, #fde047 180deg 240deg, #ef4444 240deg 300deg, #facc15 300deg 360deg);">
+          <div class="w-11 h-11 rounded-full bg-white text-[#dc2626] font-black text-xs flex items-center justify-center shadow border-2 border-red-200">₹500</div>
+        </div>
+      </div>
+      <button id="modal-spin-btn" type="button" onclick="spinWheelBonus()" class="w-full py-3 rounded-full bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-black text-sm shadow-lg active:scale-95 transition">
+        Spin &amp; Claim +₹500
+      </button>
+    </div>
+  </div>
+
+  <!-- Centered 480px App Shell -->
+  <div class="app-shell">
+
+    <!-- ==================== 1. HOME SCREEN ==================== -->
+    <section id="view-home" class="view-section active">
+      <header class="sticky top-0 z-30 bg-white px-3.5 py-2.5 flex items-center justify-between border-b border-gray-100">
+        <!-- Tapping ROYAL L CLUB triggers hidden Owner modal -->
+        <button type="button" onclick="openOwnerAuthModal()" class="flex items-center gap-2 text-left focus:outline-none">
+          <div class="w-8 h-8 rounded-full bg-[#e53935] text-white flex items-center justify-center font-black text-xs italic shadow-sm">RL</div>
+          <span class="text-lg font-black italic text-[#e53935] tracking-tight">ROYAL L CLUB</span>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <span class="text-[11px] font-extrabold text-[#e53935] bg-red-50 border border-red-100 px-2.5 py-1 rounded-full live-balance">₹4,201.86</span>
+          <button type="button" onclick="showToast('No new messages')" class="relative text-[#e53935]">
+            <i class="fa-regular fa-envelope text-lg"></i>
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#e53935]"></span>
+          </button>
+          <button type="button" onclick="showToast('App is up to date!')" class="text-[#e53935]">
+            <i class="fa-solid fa-cloud-arrow-down text-lg"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Announcement Marquee -->
+      <div class="bg-white px-3 py-2 flex items-center gap-2 border-b border-gray-100 overflow-hidden">
+        <i class="fa-solid fa-volume-high text-gray-400 text-xs flex-shrink-0"></i>
+        <div class="overflow-hidden flex-1">
+          <span class="marquee-track text-[11px] font-medium text-gray-600">
+            Welcome to Royal L Club! Daily withdrawal limit: 3 cycles. If you have any issues with deposits or withdrawals, please contact our self-service center.
+          </span>
+        </div>
+      </div>
+
+      <!-- Auto-Sliding Promotional Hero Banner -->
+      <div class="mx-3 mt-2.5 relative rounded-2xl overflow-hidden shadow-md">
+        <div id="carousel-track" class="carousel-track">
+          <div class="carousel-slide h-40 bg-gradient-to-r from-[#1a0505] via-[#7f1d1d] to-[#dc2626] p-4 text-white relative overflow-hidden flex flex-col justify-center">
+            <i class="fa-solid fa-user-tie text-7xl text-white/20 absolute right-3 bottom-0"></i>
+            <span class="inline-block w-fit bg-white/95 text-[#dc2626] text-[9px] font-black px-2 py-0.5 rounded-full mb-1">ROYAL L CLUB</span>
+            <h2 class="text-base font-black text-yellow-300 leading-tight uppercase">BECOME AN OFFICIAL AGENT</h2>
+            <p class="text-[9px] text-white/90 font-semibold uppercase mt-0.5">Share link and get lifetime rebate bonus</p>
+            <div class="text-2xl font-black text-yellow-400 leading-none mt-1">UNLIMITED</div>
+            <span class="inline-block w-fit bg-[#e53935] text-white text-[9px] font-extrabold px-2.5 py-0.5 rounded mt-1">REBATE BONUS</span>
+          </div>
+          <div class="carousel-slide h-40 bg-gradient-to-r from-[#0f172a] via-[#450a0a] to-[#b91c1c] p-4 text-white relative overflow-hidden flex flex-col justify-center">
+            <svg viewBox="0 0 120 70" class="w-28 h-16 absolute right-2 bottom-2 drop-shadow-[0_0_12px_rgba(250,204,21,0.6)] -rotate-6">
+              <path d="M10 48 L52 38 L94 12 C100 9 107 12 103 18 L75 40 L98 46 L94 52 L64 47 L42 60 L34 57 L48 45 L18 52 Z" fill="#f87171"/>
+              <circle cx="96" cy="17" r="3.5" fill="#fde047"/>
+            </svg>
+            <span class="inline-block w-fit bg-yellow-400 text-gray-900 text-[9px] font-black px-2 py-0.5 rounded mb-1">AVIATOR • HOT</span>
+            <h2 class="text-lg font-black uppercase leading-tight">+500% Red Plane Bonus</h2>
+            <p class="text-[10px] text-red-100 mt-0.5">Fly high &amp; cash out before takeoff</p>
+            <div class="text-xl font-black text-yellow-300 mt-1">10 SEC ROUNDS</div>
+          </div>
+          <div class="carousel-slide h-40 bg-gradient-to-r from-[#1e1b4b] via-[#581c87] to-[#be185d] p-4 text-white relative overflow-hidden flex flex-col justify-center">
+            <i class="fa-solid fa-crown text-6xl text-yellow-300/30 absolute right-4 bottom-3"></i>
+            <span class="inline-block w-fit bg-yellow-400 text-gray-900 text-[9px] font-black px-2 py-0.5 rounded mb-1">VIP REWARDS</span>
+            <h2 class="text-lg font-black uppercase leading-tight">Royal Tier Jackpot</h2>
+            <p class="text-[10px] text-purple-100 mt-0.5">Daily cashback &amp; instant PhonePe withdrawals</p>
+            <div class="text-xl font-black text-white mt-1">UP TO 100X</div>
+          </div>
+        </div>
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10">
+          <button type="button" onclick="goToSlide(0)" class="carousel-dot w-4 h-1.5 rounded-full bg-white transition-all"></button>
+          <button type="button" onclick="goToSlide(1)" class="carousel-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all"></button>
+          <button type="button" onclick="goToSlide(2)" class="carousel-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all"></button>
+        </div>
+      </div>
+
+      <!-- Wallet Balance Card -->
+      <div class="mx-3 mt-3 flex items-center justify-between gap-2 bg-white rounded-2xl p-3 shadow-sm border border-gray-100">
+        <div>
+          <div class="flex items-center gap-1.5 text-[11px] text-gray-500 font-medium">
+            <i class="fa-solid fa-coins text-yellow-500"></i>
+            <span>Wallet balance</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="text-xl font-black text-gray-900 live-balance">₹4,201.86</span>
+            <button type="button" onclick="refreshBalance(this)" class="text-gray-400 hover:text-[#e53935]">
+              <i class="fa-solid fa-arrows-rotate text-sm"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="navigateTo('withdraw')" class="bg-gradient-to-b from-[#fbbf24] to-[#f97316] text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm flex flex-col items-center leading-tight active:scale-95 transition">
+            <i class="fa-solid fa-arrow-up text-[10px] mb-0.5"></i>
+            <span>Withdraw</span>
+          </button>
+          <button type="button" onclick="navigateTo('deposit')" class="bg-gradient-to-b from-[#ff6b6b] to-[#e53935] text-white font-bold text-xs px-4 py-2 rounded-lg shadow-sm flex flex-col items-center leading-tight active:scale-95 transition">
+            <i class="fa-solid fa-arrow-down text-[10px] mb-0.5"></i>
+            <span>Deposit</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shortcut Cards -->
+      <div class="mx-3 mt-3 grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="openWheelModal()" class="rounded-xl p-3 bg-gradient-to-r from-[#fb923c] via-[#f97316] to-[#f43f5e] text-white flex items-center gap-2.5 shadow-sm active:scale-95 transition text-left">
+          <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center flex-shrink-0 border border-yellow-200/60">
+            <i class="fa-solid fa-dharmachakra text-yellow-200 text-xl"></i>
+          </div>
+          <div class="leading-tight font-extrabold text-xs">Wheel<br/>of fortune</div>
+        </button>
+        <button type="button" onclick="navigateTo('promotion')" class="rounded-xl p-3 bg-gradient-to-r from-[#a855f7] via-[#9333ea] to-[#ec4899] text-white flex items-center gap-2.5 shadow-sm active:scale-95 transition text-left">
+          <div class="w-10 h-10 rounded-full bg-white/25 flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-crown text-yellow-300 text-lg"></i>
+          </div>
+          <div class="leading-tight font-extrabold text-xs">VIP<br/>privileges</div>
+        </button>
+      </div>
+
+      <!-- Horizontal Category Tabs -->
+      <div class="mt-3 px-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" onclick="setCatTab(this)" class="cat-tab flex-shrink-0 bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-bold text-[#e53935] shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-house-chimney text-[11px]"></i> Lobby
+        </button>
+        <button type="button" onclick="setCatTab(this)" class="cat-tab flex-shrink-0 bg-transparent rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+          <i class="fa-solid fa-gamepad text-purple-500 text-[11px]"></i> Mini game
+        </button>
+        <button type="button" onclick="setCatTab(this)" class="cat-tab flex-shrink-0 bg-transparent rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+          <i class="fa-solid fa-dice text-gray-500 text-[11px]"></i> Slots
+        </button>
+        <button type="button" onclick="setCatTab(this)" class="cat-tab flex-shrink-0 bg-transparent rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+          <i class="fa-solid fa-clone text-gray-500 text-[11px]"></i> Card
+        </button>
+        <button type="button" onclick="setCatTab(this)" class="cat-tab flex-shrink-0 bg-transparent rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-600 flex items-center gap-1.5">
+          <i class="fa-solid fa-fish text-gray-500 text-[11px]"></i> Fishing
+        </button>
+      </div>
+
+      <!-- Recommended Games -->
+      <div class="px-3 mt-3">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-star text-yellow-400"></i>
+            <h3 class="text-sm font-extrabold text-gray-800">Recommended Games</h3>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 h-6 rounded border border-gray-200 bg-white flex items-center justify-center text-gray-400 text-[10px]"><i class="fa-solid fa-chevron-left"></i></span>
+            <span class="w-6 h-6 rounded border border-gray-200 bg-white flex items-center justify-center text-gray-600 text-[10px]"><i class="fa-solid fa-chevron-right"></i></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="navigateTo('aviator')" class="rounded-xl overflow-hidden shadow bg-gradient-to-b from-[#6b0a0a] via-[#2b0714] to-[#0b1224] p-2 text-white flex flex-col justify-between h-36 relative active:scale-95 transition text-left">
+            <span class="self-start text-[8px] font-black bg-[#e53935] text-white px-1.5 py-0.5 rounded">10 SEC</span>
+            <div class="flex flex-col items-center my-auto w-full">
+              <svg viewBox="0 0 120 70" class="w-16 h-10 drop-shadow-[0_0_10px_rgba(239,68,68,0.85)] -rotate-6">
+                <path d="M10 48 L52 38 L94 14 C100 11 106 13 102 19 L74 40 L98 46 L94 52 L64 47 L42 60 L34 57 L48 45 L18 52 Z" fill="#ef4444"/>
+                <circle cx="98" cy="17" r="3" fill="#fde047"/>
+              </svg>
+              <span class="text-[11px] font-black italic text-white drop-shadow -rotate-6">+500%</span>
+            </div>
+            <div class="text-center leading-tight">
+              <div class="text-[11px] font-black tracking-wide">AVIATOR</div>
+              <div class="text-[7px] text-red-200 font-semibold">TB GAME</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="navigateTo('aviator')" class="rounded-xl overflow-hidden shadow bg-gradient-to-b from-[#7dd3fc] via-[#38bdf8] to-[#0284c7] p-2 text-white flex flex-col justify-between h-36 relative active:scale-95 transition">
+            <div class="flex-1 flex items-center justify-center">
+              <svg viewBox="0 0 120 70" class="w-16 h-11 drop-shadow-md -rotate-6">
+                <path d="M10 48 L52 38 L94 14 C100 11 106 13 102 19 L74 40 L98 46 L94 52 L64 47 L42 60 L34 57 L48 45 L18 52 Z" fill="#facc15"/>
+                <path d="M35 42 L70 32 L58 44 Z" fill="#dc2626"/>
+              </svg>
+            </div>
+            <div class="text-center text-[11px] font-black tracking-wide pb-1">AVIATOR</div>
+          </button>
+
+          <button type="button" onclick="navigateTo('motor-race')" class="rounded-xl overflow-hidden shadow bg-gradient-to-b from-[#dc2626] via-[#b91c1c] to-[#7f1d1d] p-2 text-white flex flex-col justify-between h-36 relative active:scale-95 transition">
+            <div class="flex-1 flex items-center justify-center">
+              <i class="fa-solid fa-crow text-4xl text-yellow-200 drop-shadow"></i>
+            </div>
+            <div class="text-center leading-tight pb-0.5">
+              <div class="text-[10px] font-black text-yellow-300">CHICKEN</div>
+              <div class="text-[10px] font-black">ROAD 2</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Compact Play Aviator Launcher Card inside #aviator-slot -->
+        <div class="mt-3 space-y-2">
+          <div id="aviator-slot">
+            <button type="button" onclick="navigateTo('aviator')" class="w-full rounded-2xl bg-gradient-to-r from-[#1b1c1d] via-[#3b0a14] to-[#e50539] p-3.5 text-white flex items-center justify-between shadow-md active:scale-[0.99] transition border border-red-900/40">
+              <div class="flex items-center gap-3 text-left">
+                <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
+                  <i class="fa-solid fa-plane-up text-xl text-white -rotate-12"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-black italic tracking-wide">Aviator</span>
+                    <span class="text-[9px] font-extrabold bg-emerald-500/90 text-white px-2 py-0.5 rounded-full uppercase">Live</span>
+                  </div>
+                  <p class="text-[11px] text-red-100/90 mt-0.5">Crash Game • Dual Bets • Up to 500x+</p>
+                </div>
+              </div>
+              <span class="bg-white text-[#e50539] text-xs font-black px-3.5 py-1.5 rounded-full shadow flex items-center gap-1">
+                Play <i class="fa-solid fa-chevron-right text-[9px]"></i>
+              </span>
+            </button>
+          </div>
+          <div id="motor-race-slot"></div>
+        </div>
+      </div>
+
+      <!-- Lottery Teaser Section -->
+      <div class="px-3 mt-4 pb-4">
+        <div class="flex items-center gap-2.5 mb-2.5">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-pink-400 to-[#e53935] text-white flex items-center justify-center font-black text-xs shadow-sm">8</div>
+          <div>
+            <h3 class="text-sm font-extrabold text-gray-800 leading-none">Lottery</h3>
+            <p class="text-[10px] text-gray-400 mt-0.5">The games are independently developed by our team, fun, fair, and safe</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="showToast('Win Go module coming soon')" class="h-24 rounded-2xl bg-gradient-to-br from-[#60a5fa] via-[#818cf8] to-[#c084fc] p-3 text-white shadow-sm flex flex-col justify-between items-center active:scale-95 transition">
+            <span class="text-base font-black tracking-wide">WIN GO</span>
+            <div class="w-10 h-10 rounded-full bg-pink-500 border-2 border-white flex items-center justify-center font-black shadow">1</div>
+          </button>
+          <button type="button" onclick="showToast('K3 module coming soon')" class="h-24 rounded-2xl bg-gradient-to-br from-[#fb7185] via-[#f97316] to-[#e53935] p-3 text-white shadow-sm flex flex-col justify-between items-center active:scale-95 transition">
+            <span class="text-base font-black tracking-wide">K3</span>
+            <i class="fa-solid fa-dice text-3xl text-white/90 drop-shadow"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. INTEGRATED AVIATOR CRASH GAME ==================== -->
+    <section id="view-aviator" class="view-section">
+      <!-- 1. Header Bar -->
+      <header class="av-header">
+        <div class="av-header-left">
+          <button type="button" class="av-back-btn" onclick="navigateTo('home')" aria-label="Back to Home">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <div class="av-logo">Aviator</div>
+          <span id="beforeCrashDisplay" class="before-crash-indicator" title="Next round point">1.00x</span>
+          <button type="button" class="how-to-play-btn" id="howToPlayBtn">? How</button>
+        </div>
+        <div class="av-header-right">
+          <div class="balance-box">
+            <span class="balance-value" id="balanceValue">4,201.86</span>
+            <span class="balance-currency">INR</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 2. History Bar & Clickable Round History Overlay Panel -->
+      <div class="history-section" id="historySection">
+        <div class="history-bar-wrap" id="historyBarWrap" role="button" tabindex="0" aria-expanded="false" aria-label="Toggle Round History">
+          <div class="history-bar" id="historyBar"></div>
+          <button class="history-toggle-btn" id="historyToggleBtn" type="button" aria-label="Show Round History">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+            <span class="history-caret" id="historyCaret">▼</span>
+          </button>
+        </div>
+
+        <div class="round-history-overlay" id="roundHistoryOverlay" aria-hidden="true">
+          <div class="round-history-header">
+            <span class="round-history-title">ROUND HISTORY</span>
+            <button class="history-toggle-btn" id="historyCloseBtn" type="button" aria-label="Close Round History">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l3 2"></path>
+              </svg>
+              <span class="history-caret" style="color:#e50539;">▲</span>
+            </button>
+          </div>
+          <div class="round-history-grid" id="roundHistoryGrid"></div>
+        </div>
+      </div>
+
+      <!-- Main Game Container -->
+      <div class="av-main-container">
+        <div class="av-game-area">
+          <!-- 3. HTML5 Game Canvas -->
+          <div class="canvas-wrapper" id="canvasWrapper">
+            <div class="canvas-corner-meta">
+              <span id="roundIdText">Round ID: 45238391</span>
+              <span id="pingText">Ping: 268ms</span>
+            </div>
+            <canvas id="gameCanvas"></canvas>
+            <div class="canvas-overlay-center">
+              <div class="flew-away-text" id="flewAwayText">FLEW AWAY!</div>
+              <div class="multiplier-display" id="multiplierDisplay">1.00x</div>
+              <div class="waiting-box" id="waitingBox">
+                <div class="waiting-title">WAITING FOR NEXT ROUND</div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="progressFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Dual Betting Panels (MAX 8,000.00 INR BET LIMIT) -->
+          <div class="bet-panels">
+            <!-- Panel 0 -->
+            <div class="bet-panel" id="panel-0">
+              <div class="panel-tabs">
+                <button type="button" class="panel-tab active" data-panel="0" data-mode="bet">Bet</button>
+                <button type="button" class="panel-tab" data-panel="0" data-mode="auto">Auto</button>
+              </div>
+              <div class="bet-controls-row">
+                <div class="amount-col">
+                  <div class="spinner">
+                    <button type="button" class="spinner-btn" data-action="minus" data-panel="0">−</button>
+                    <input type="number" class="amount-input" id="amount-0" value="10.00" min="10" max="8000" step="10" />
+                    <button type="button" class="spinner-btn" data-action="plus" data-panel="0">+</button>
+                  </div>
+                  <div class="presets-grid">
+                    <button type="button" class="preset-btn" data-panel="0" data-val="10">10</button>
+                    <button type="button" class="preset-btn" data-panel="0" data-val="100">100</button>
+                    <button type="button" class="preset-btn" data-panel="0" data-val="500">500</button>
+                    <button type="button" class="preset-btn" data-panel="0" data-val="1000">1,000</button>
+                  </div>
+                </div>
+                <button type="button" class="action-btn" id="actionBtn-0" data-panel="0">
+                  <span>BET</span>
+                  <span class="action-sub" id="actionSub-0">10.00 INR</span>
+                </button>
+              </div>
+              <div class="auto-row" id="autoRow-0">
+                <div class="auto-toggle-wrap">
+                  <input type="checkbox" id="autoBetEnabled-0" />
+                  <label for="autoBetEnabled-0">Auto Bet</label>
+                </div>
+                <div class="auto-toggle-wrap">
+                  <input type="checkbox" id="autoCashEnabled-0" />
+                  <label for="autoCashEnabled-0">Auto Cash</label>
+                  <input type="number" class="auto-input" id="autoCashTarget-0" value="2.00" min="1.01" step="0.1" />
+                  <span>x</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 1 -->
+            <div class="bet-panel" id="panel-1">
+              <div class="panel-tabs">
+                <button type="button" class="panel-tab active" data-panel="1" data-mode="bet">Bet</button>
+                <button type="button" class="panel-tab" data-panel="1" data-mode="auto">Auto</button>
+              </div>
+              <div class="bet-controls-row">
+                <div class="amount-col">
+                  <div class="spinner">
+                    <button type="button" class="spinner-btn" data-action="minus" data-panel="1">−</button>
+                    <input type="number" class="amount-input" id="amount-1" value="10.00" min="10" max="8000" step="10" />
+                    <button type="button" class="spinner-btn" data-action="plus" data-panel="1">+</button>
+                  </div>
+                  <div class="presets-grid">
+                    <button type="button" class="preset-btn" data-panel="1" data-val="10">10</button>
+                    <button type="button" class="preset-btn" data-panel="1" data-val="100">100</button>
+                    <button type="button" class="preset-btn" data-panel="1" data-val="500">500</button>
+                    <button type="button" class="preset-btn" data-panel="1" data-val="1000">1,000</button>
+                  </div>
+                </div>
+                <button type="button" class="action-btn" id="actionBtn-1" data-panel="1">
+                  <span>BET</span>
+                  <span class="action-sub" id="actionSub-1">10.00 INR</span>
+                </button>
+              </div>
+              <div class="auto-row" id="autoRow-1">
+                <div class="auto-toggle-wrap">
+                  <input type="checkbox" id="autoBetEnabled-1" />
+                  <label for="autoBetEnabled-1">Auto Bet</label>
+                </div>
+                <div class="auto-toggle-wrap">
+                  <input type="checkbox" id="autoCashEnabled-1" />
+                  <label for="autoCashEnabled-1">Auto Cash</label>
+                  <input type="number" class="auto-input" id="autoCashTarget-1" value="2.00" min="1.01" step="0.1" />
+                  <span>x</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Live Bets & Top Records Panel -->
+        <aside class="left-sidebar">
+          <div class="sidebar-tabs">
+            <button type="button" class="sidebar-tab active" data-side-tab="all">All Bets</button>
+            <button type="button" class="sidebar-tab" data-side-tab="my">My Bets</button>
+            <button type="button" class="sidebar-tab" data-side-tab="top">Top</button>
+          </div>
+
+          <div class="top-filters" id="topFilters">
+            <div class="sub-pill-group">
+              <button type="button" class="sub-pill-btn active" data-top-metric="x">X</button>
+              <button type="button" class="sub-pill-btn" data-top-metric="win">Win</button>
+              <button type="button" class="sub-pill-btn" data-top-metric="rounds">Rounds</button>
+            </div>
+            <div class="sub-pill-group">
+              <button type="button" class="sub-pill-btn active" data-top-period="day">Day</button>
+              <button type="button" class="sub-pill-btn" data-top-period="month">Month</button>
+              <button type="button" class="sub-pill-btn" data-top-period="year">Year</button>
+            </div>
+          </div>
+
+          <div class="bets-count-header" id="betsCountHeader">
+            <span>ALL BETS</span>
+            <span id="betsCountLabel">1638</span>
+          </div>
+
+          <div class="bets-table-header" id="betsTableHeader">
+            <span>User</span>
+            <span>Bet INR</span>
+            <span>X</span>
+            <span>Cash out INR</span>
+          </div>
+
+          <div class="top-table-header" id="topTableHeader">
+            <span>Date &amp; Time</span>
+            <span>X</span>
+            <span></span>
+          </div>
+
+          <div class="bets-list" id="betsList"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-motor-race" class="view-section">
+      <div class="bg-orange-600 text-white px-4 py-3 flex items-center justify-between">
+        <button type="button" onclick="navigateTo('home')" class="text-xs font-bold flex items-center gap-1.5"><i class="fa-solid fa-chevron-left"></i> Back</button>
+        <span class="text-sm font-extrabold">Motor Race</span>
+        <span class="text-xs font-bold text-yellow-200 live-balance">₹4,201.86</span>
+      </div>
+      <div class="p-4 min-h-[70vh] flex items-center justify-center">
+        <div class="w-full rounded-2xl border-2 border-dashed border-orange-300 bg-white p-6 text-center shadow-sm">
+          <i class="fa-solid fa-motorcycle text-3xl text-orange-600 mb-3"></i>
+          <h3 class="text-sm font-extrabold text-gray-800">Motor Race Module</h3>
+          <p class="text-xs text-gray-500 mt-1">Ready for future game integration.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVITY SCREEN ==================== -->
+    <section id="view-activity" class="view-section">
+      <div class="bg-[#e53935] text-white px-4 py-3 text-center font-extrabold text-sm shadow-sm">Activity</div>
+      <div class="p-3 space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 grid grid-cols-2 gap-2.5">
+          <div class="bg-red-50 rounded-xl p-3 border border-red-100">
+            <div class="text-[10px] font-semibold text-gray-500">Withdrawals Used</div>
+            <div id="activity-cycles" class="text-lg font-black text-[#e53935] mt-0.5">0 / 3</div>
+          </div>
+          <div class="bg-orange-50 rounded-xl p-3 border border-orange-100">
+            <div class="text-[10px] font-semibold text-gray-500">Required Turnover</div>
+            <div id="activity-turnover" class="text-lg font-black text-orange-600 mt-0.5">₹0</div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <h3 class="text-xs font-extrabold text-gray-800 mb-2.5">Recent Transactions</h3>
+          <div id="activity-tx-list" class="space-y-2 text-xs text-gray-500">No transactions yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PROMOTION SCREEN ==================== -->
+    <section id="view-promotion" class="view-section">
+      <div class="bg-gradient-to-b from-[#e53935] to-[#b71c1c] text-white p-5 text-center">
+        <h2 class="text-base font-extrabold">Agency Promotion</h2>
+        <div class="text-3xl font-black mt-2">₹0.00</div>
+        <p class="text-[11px] text-red-100 mt-1">Yesterday's total commission</p>
+      </div>
+      <div class="p-3 space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2.5">
+          <div class="text-xs font-extrabold text-gray-800">Invitation Link</div>
+          <div class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-[11px] font-mono text-gray-600 truncate">
+            https://royallclub.app/r/25728221
+          </div>
+          <button type="button" onclick="copyText('https://royallclub.app/r/25728221', 'Invitation link copied!')" class="w-full py-2.5 rounded-full bg-[#e53935] text-white font-bold text-xs shadow active:scale-95 transition">
+            Copy Invitation Link
+          </button>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2 text-xs">
+          <div class="font-extrabold text-gray-800">Rebate Tiers</div>
+          <div class="flex justify-between py-1.5 border-b border-gray-50"><span>Level 1 Subordinates</span><strong class="text-[#e53935]">0.85%</strong></div>
+          <div class="flex justify-between py-1.5 border-b border-gray-50"><span>Level 2 Subordinates</span><strong class="text-[#e53935]">0.35%</strong></div>
+          <div class="flex justify-between py-1.5"><span>Level 3 Subordinates</span><strong class="text-[#e53935]">0.15%</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DEPOSIT SCREEN ==================== -->
+    <section id="view-deposit" class="view-section">
+      <div class="bg-white px-4 py-3 flex items-center justify-between border-b border-gray-100 sticky top-0 z-20">
+        <button type="button" onclick="navigateTo('home')" class="text-gray-700"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="text-sm font-bold text-gray-800">Deposit</span>
+        <button type="button" onclick="document.getElementById('dep-history-card').scrollIntoView({behavior:'smooth'})" class="text-[11px] font-semibold text-gray-500">Deposit history</button>
+      </div>
+      <div class="p-3 space-y-3">
+        <div class="bg-gradient-to-r from-[#ff6b6b] to-[#e53935] text-white rounded-2xl p-4 shadow-md">
+          <div class="text-xs opacity-90">Available balance</div>
+          <div class="text-2xl font-black live-balance mt-0.5">₹4,201.86</div>
+        </div>
+
+        <div id="dep-step-amount" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3.5">
+          <div class="text-xs font-extrabold text-gray-800">Quick Amount</div>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectPreset(200, this)" class="dep-preset py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-extrabold text-gray-700">₹200</button>
+            <button type="button" onclick="selectPreset(500, this)" class="dep-preset py-2.5 rounded-xl border border-[#e53935] bg-red-50 text-xs font-extrabold text-[#e53935]">₹500</button>
+            <button type="button" onclick="selectPreset(1000, this)" class="dep-preset py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-extrabold text-gray-700">₹1,000</button>
+            <button type="button" onclick="selectPreset(2000, this)" class="dep-preset py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-extrabold text-gray-700">₹2,000</button>
+          </div>
+          <div class="flex items-center bg-gray-50 border border-gray-200 focus-within:border-[#e53935] rounded-xl px-3.5 py-2.5">
+            <span class="text-[#e53935] font-extrabold mr-2">₹</span>
+            <input id="dep-amount-input" type="number" min="1" value="500" placeholder="Enter Deposit Amount" class="bg-transparent flex-1 text-sm font-bold text-gray-800 outline-none" />
+          </div>
+          <div id="dep-amount-err" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+          <button type="button" onclick="initiateDepositQR()" class="w-full py-3 rounded-full bg-[#e53935] hover:bg-[#c62828] text-white font-extrabold text-sm shadow-md active:scale-95 transition">
+            Generate QR Code
+          </button>
+        </div>
+
+        <div id="dep-step-qr" class="hidden bg-white rounded-2xl p-4 shadow-md border border-purple-100 space-y-4">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+            <span class="flex items-center gap-2 text-sm font-extrabold text-gray-800">
+              <span class="w-6 h-6 rounded-full bg-[#5F259F] text-white text-xs font-black flex items-center justify-center leading-none">पे</span>
+              PhonePe
+            </span>
+            <span id="dep-qr-amount" class="text-sm font-black text-[#5F259F] bg-purple-50 px-3 py-1 rounded-full">₹500.00</span>
+          </div>
+
+          <div class="flex flex-col items-center bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+            <img id="deposit-owner-qr-img" src="" alt="PhonePe QR" class="w-48 h-48 object-contain rounded-lg hidden" />
+            <svg id="fallback-qr-svg" viewBox="0 0 120 120" class="w-48 h-48" aria-label="PhonePe QR">
+              <rect width="120" height="120" fill="#FFFFFF"/>
+              <rect x="6" y="6" width="32" height="32" fill="#000000" rx="2"/>
+              <rect x="11" y="11" width="22" height="22" fill="#FFFFFF" rx="1"/>
+              <rect x="16" y="16" width="12" height="12" fill="#000000" rx="1"/>
+              <rect x="82" y="6" width="32" height="32" fill="#000000" rx="2"/>
+              <rect x="87" y="11" width="22" height="22" fill="#FFFFFF" rx="1"/>
+              <rect x="92" y="16" width="12" height="12" fill="#000000" rx="1"/>
+              <rect x="6" y="82" width="32" height="32" fill="#000000" rx="2"/>
+              <rect x="11" y="87" width="22" height="22" fill="#FFFFFF" rx="1"/>
+              <rect x="16" y="92" width="12" height="12" fill="#000000" rx="1"/>
+              <g fill="#000000">
+                <rect x="44" y="6" width="6" height="6"/><rect x="56" y="6" width="6" height="12"/><rect x="68" y="6" width="6" height="6"/>
+                <rect x="44" y="18" width="10" height="6"/><rect x="66" y="18" width="10" height="6"/>
+                <rect x="48" y="30" width="6" height="6"/><rect x="60" y="30" width="6" height="6"/><rect x="72" y="30" width="6" height="6"/>
+                <rect x="6" y="44" width="6" height="6"/><rect x="18" y="44" width="12" height="6"/><rect x="36" y="44" width="8" height="8"/>
+                <rect x="68" y="44" width="12" height="6"/><rect x="86" y="44" width="12" height="6"/><rect x="106" y="44" width="8" height="6"/>
+                <rect x="12" y="56" width="12" height="6"/><rect x="30" y="56" width="6" height="10"/><rect x="80" y="56" width="8" height="8"/>
+                <rect x="94" y="56" width="12" height="6"/><rect x="108" y="56" width="6" height="12"/>
+                <rect x="6" y="68" width="12" height="6"/><rect x="24" y="68" width="6" height="6"/><rect x="38" y="68" width="6" height="6"/>
+                <rect x="80" y="68" width="12" height="12"/><rect x="98" y="68" width="12" height="6"/>
+                <rect x="44" y="82" width="6" height="12"/><rect x="56" y="82" width="12" height="6"/><rect x="74" y="86" width="6" height="12"/>
+                <rect x="92" y="86" width="12" height="6"/><rect x="106" y="98" width="8" height="12"/>
+                <rect x="44" y="100" width="12" height="12"/><rect x="62" y="104" width="12" height="6"/><rect x="80" y="104" width="18" height="8"/>
+              </g>
+              <circle cx="60" cy="60" r="16" fill="#FFFFFF"/>
+              <circle cx="60" cy="60" r="13.5" fill="#000000"/>
+              <text x="60" y="65.5" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900">पे</text>
+            </svg>
+            <div class="mt-3 flex items-center gap-2 text-xs text-gray-700 font-semibold bg-gray-100 px-3 py-1.5 rounded-lg">
+              <span>UPI ID: <strong id="deposit-upi-display" class="font-mono">repair123456789@ybl</strong></span>
+              <button type="button" onclick="copyText(getSavedUpi(), 'UPI ID copied!')" class="text-[#5F259F] bg-white px-2 py-0.5 rounded text-[11px] font-bold shadow-sm">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="dep-utr-input" class="block text-xs font-bold text-gray-700">Enter UTR Number</label>
+            <input id="dep-utr-input" type="text" maxlength="24" inputmode="numeric" placeholder="Enter UTR digital number" class="w-full bg-gray-50 border border-gray-200 focus:border-[#e53935] rounded-xl px-4 py-3 text-sm font-bold text-gray-800 font-mono outline-none" />
+          </div>
+          <button type="button" onclick="submitDepositUTR()" class="w-full py-3 rounded-full bg-gradient-to-r from-[#ff6b6b] to-[#e53935] text-white font-extrabold text-sm shadow-md active:scale-95 transition">
+            Submit UTR &amp; Verify
+          </button>
+          <button type="button" onclick="resetDepositUI()" class="w-full py-1 text-xs font-bold text-gray-500">Change Amount</button>
+        </div>
+
+        <div id="dep-step-result" class="hidden bg-white rounded-2xl p-6 shadow-md border border-gray-100 text-center space-y-3">
+          <div id="dep-res-icon" class="w-16 h-16 mx-auto rounded-full flex items-center justify-center text-white text-3xl shadow-md"></div>
+          <h3 id="dep-res-title" class="text-base font-extrabold"></h3>
+          <p id="dep-res-desc" class="text-xs text-gray-500"></p>
+          <button type="button" onclick="resetDepositUI()" class="w-full py-2.5 rounded-full bg-[#e53935] text-white font-bold text-xs shadow">Done</button>
+        </div>
+
+        <div id="dep-history-card" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <h3 class="text-xs font-extrabold text-gray-800 mb-2.5">Deposit History</h3>
+          <div id="dep-history-list" class="space-y-2 text-xs text-gray-500">No deposits yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. WITHDRAW SCREEN ==================== -->
+    <section id="view-withdraw" class="view-section">
+      <div class="bg-white px-4 py-3 flex items-center justify-between border-b border-gray-100 sticky top-0 z-20">
+        <button type="button" onclick="navigateTo('home')" class="text-gray-700"><i class="fa-solid fa-chevron-left"></i></button>
+        <span class="text-sm font-bold text-gray-800">Withdraw</span>
+        <button type="button" onclick="document.getElementById('wd-history-card').scrollIntoView({behavior:'smooth'})" class="text-[11px] font-semibold text-gray-500">Withdrawal history</button>
+      </div>
+
+      <div class="p-3 space-y-3">
+        <div class="bg-gradient-to-r from-[#ff6b6b] to-[#e53935] text-white rounded-2xl p-4 shadow-md">
+          <div class="flex items-center gap-1.5 text-xs opacity-90"><i class="fa-solid fa-wallet text-yellow-300"></i> Available balance</div>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-2xl font-black live-balance">₹4,201.86</span>
+            <button type="button" onclick="refreshBalance(this)"><i class="fa-solid fa-arrows-rotate text-sm opacity-90"></i></button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-yellow-100 text-yellow-600 flex items-center justify-center font-black text-lg">A</div>
+          <div>
+            <div class="text-xs font-extrabold text-gray-800">ARPay</div>
+            <div class="text-[10px] text-gray-400">Supports UPI for fast payment</div>
+          </div>
+        </div>
+
+        <div id="wd-lock-banner" class="hidden bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700">
+          <div class="font-extrabold flex items-center gap-1.5"><i class="fa-solid fa-lock"></i> Withdrawals Locked (6 Hours)</div>
+          <div id="wd-lock-text" class="text-[11px] mt-0.5"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="selectWdMethod('bank', this)" class="wd-method-tab bg-white border border-gray-200 text-gray-600 rounded-xl py-3 flex flex-col items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-credit-card text-lg"></i>
+            <span class="text-[10px] font-bold">BANK CARD</span>
+          </button>
+          <button type="button" onclick="selectWdMethod('upi', this)" class="wd-method-tab bg-[#5F259F] border border-[#5F259F] text-white rounded-xl py-3 flex flex-col items-center gap-1 shadow-md">
+            <span class="w-6 h-6 rounded-full bg-white text-[#5F259F] font-black text-sm flex items-center justify-center leading-none">पे</span>
+            <span class="text-[10px] font-bold">UPI</span>
+          </button>
+          <button type="button" onclick="selectWdMethod('usdt', this)" class="wd-method-tab bg-white border border-gray-200 text-gray-600 rounded-xl py-3 flex flex-col items-center gap-1 shadow-sm">
+            <i class="fa-solid fa-coins text-emerald-500 text-lg"></i>
+            <span class="text-[10px] font-bold">USDT</span>
+          </button>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden shadow-sm border border-[#5F259F]/30 bg-white">
+          <div class="bg-[#5F259F] text-white px-3.5 py-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-white text-[#5F259F] font-black text-sm flex items-center justify-center leading-none">पे</span>
+            <span class="text-xs font-extrabold tracking-wide">PhonePe UPI</span>
+          </div>
+          <div class="p-3">
+            <input id="wd-upi-input" type="text" value="repair123456789@ybl" oninput="saveUpiValue(this.value)" placeholder="Enter UPI ID" class="w-full bg-gray-50 border border-gray-200 focus:border-[#5F259F] rounded-xl px-3.5 py-2.5 text-sm font-bold text-gray-800 font-mono outline-none" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+          <div class="flex items-center bg-gray-50 border border-gray-200 focus-within:border-[#e53935] rounded-xl px-3.5 py-2.5">
+            <span class="text-[#e53935] font-extrabold mr-2">₹</span>
+            <input id="wd-amount-input" type="number" min="1" placeholder="Please enter the amount" oninput="updateWdReceived()" class="bg-transparent flex-1 text-sm font-semibold text-gray-800 outline-none" />
+            <button type="button" onclick="setWdAll()" class="border border-[#e53935] text-[#e53935] font-bold px-2.5 py-0.5 rounded text-[10px]">All</button>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-gray-500">Withdrawable balance <strong class="text-orange-500 live-balance">₹4,201.86</strong></span>
+            <span class="text-gray-500">Received: <strong id="wd-received" class="text-orange-500">₹0.00</strong></span>
+          </div>
+          <div>
+            <input id="wd-pass-input" type="password" placeholder="Withdrawal password" class="w-full bg-gray-50 border border-gray-200 focus:border-[#e53935] rounded-xl px-3.5 py-2.5 text-sm font-bold text-gray-800 outline-none tracking-widest" />
+          </div>
+          <div id="wd-err-box" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+
+          <button id="wd-submit-btn" type="button" onclick="submitWithdrawal()" class="w-full py-3 rounded-full bg-gradient-to-r from-[#ff6b6b] to-[#e53935] hover:opacity-95 text-white font-extrabold text-sm shadow-md active:scale-95 transition disabled:opacity-50">
+            Withdraw
+          </button>
+        </div>
+
+        <div id="wd-history-card" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice text-[#e53935]"></i>
+              <h3 class="text-xs font-extrabold text-gray-800">Withdrawal history</h3>
+            </div>
+            <span class="text-[10px] text-gray-400">Remaining: <strong id="wd-remaining" class="text-[#e53935]">3</strong>/3</span>
+          </div>
+          <div id="wd-history-list" class="space-y-2.5 text-xs text-gray-500">No withdrawals yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. ACCOUNT SCREEN ==================== -->
+    <section id="view-account" class="view-section">
+      <div class="bg-gradient-to-b from-[#e53935] to-[#ff6b6b] text-white px-4 pt-5 pb-16 rounded-b-[28px]">
+        <div class="flex items-center gap-3.5">
+          <div class="w-16 h-16 rounded-full border-2 border-white overflow-hidden bg-white/20 flex-shrink-0 shadow flex items-center justify-center relative">
+            <img id="account-avatar-img" src="31507.jpg" alt="Profile" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('account-avatar-fallback').classList.remove('hidden');" />
+            <span id="account-avatar-fallback" class="hidden text-white font-black text-xl">RL</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-black tracking-wide">MEMBERNNGJUYFV</h2>
+              <span class="bg-gradient-to-r from-gray-200 to-gray-400 text-gray-800 text-[9px] font-black px-2 py-0.5 rounded-full shadow-sm">VIP1</span>
+            </div>
+            <div class="mt-1 inline-flex items-center gap-2 bg-[#f59e0b]/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+              <span>UID | 25728221</span>
+              <button type="button" onclick="copyText('25728221', 'UID copied!')"><i class="fa-regular fa-copy"></i></button>
+            </div>
+            <p class="text-[10px] text-red-50 mt-1">Last login: 2026-12-31 15:15:53</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mx-3 -mt-12 bg-white rounded-2xl p-4 shadow-md border border-gray-100">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+          <div>
+            <div class="text-xs text-gray-500">Total balance</div>
+            <div class="text-xl font-black text-gray-900 live-balance mt-0.5">₹4,201.86</div>
+          </div>
+          <button type="button" onclick="navigateTo('withdraw')" class="bg-[#e53935] text-white text-xs font-bold px-4 py-2 rounded-full shadow active:scale-95 transition">
+            Enter wallet
+          </button>
+        </div>
+        <div class="grid grid-cols-4 gap-2 pt-3 text-center">
+          <button type="button" onclick="showToast('ARWallet ready')" class="flex flex-col items-center gap-1">
+            <div class="w-9 h-9 rounded-xl bg-red-50 text-[#e53935] flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
+            <span class="text-[10px] font-semibold text-gray-600">ARWallet</span>
+          </button>
+          <button type="button" onclick="navigateTo('deposit')" class="flex flex-col items-center gap-1">
+            <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center"><i class="fa-solid fa-circle-arrow-down"></i></div>
+            <span class="text-[10px] font-semibold text-gray-600">Deposit</span>
+          </button>
+          <button type="button" onclick="navigateTo('withdraw')" class="flex flex-col items-center gap-1">
+            <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center"><i class="fa-solid fa-circle-arrow-up"></i></div>
+            <span class="text-[10px] font-semibold text-gray-600">Withdraw</span>
+          </button>
+          <button type="button" onclick="navigateTo('promotion')" class="flex flex-col items-center gap-1">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center"><i class="fa-solid fa-gem"></i></div>
+            <span class="text-[10px] font-semibold text-gray-600">VIP</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mx-3 mt-3 grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="showToast('Game History: Empty')" class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+          <div><div class="text-xs font-bold text-gray-800">Game History</div><div class="text-[9px] text-gray-400">My game history</div></div>
+        </button>
+        <button type="button" onclick="navigateTo('activity')" class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-500 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-right-left"></i></div>
+          <div><div class="text-xs font-bold text-gray-800">Transaction</div><div class="text-[9px] text-gray-400">My transaction history</div></div>
+        </button>
+        <button type="button" onclick="navigateTo('deposit')" class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-lg bg-red-50 text-[#e53935] flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-bookmark"></i></div>
+          <div><div class="text-xs font-bold text-gray-800">Deposit</div><div class="text-[9px] text-gray-400">My deposit history</div></div>
+        </button>
+        <button type="button" onclick="navigateTo('withdraw')" class="bg-white rounded-xl p-3 shadow-sm border border-gray-100 flex items-center gap-2.5 text-left">
+          <div class="w-9 h-9 rounded-lg bg-orange-50 text-orange-500 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-money-check-dollar"></i></div>
+          <div><div class="text-xs font-bold text-gray-800">Withdraw</div><div class="text-[9px] text-gray-400">My withdraw history</div></div>
+        </button>
+      </div>
+
+      <div class="mx-3 mt-3 bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100">
+        <button type="button" onclick="showToast('6 unread notifications')" class="w-full px-4 py-3 flex items-center justify-between">
+          <span class="flex items-center gap-3 text-xs font-semibold text-gray-800"><i class="fa-solid fa-envelope text-[#ff6b6b] w-5"></i> Notification</span>
+          <span class="flex items-center gap-2"><span class="bg-[#e53935] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">6</span><i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i></span>
+        </button>
+        <button type="button" onclick="showToast('No gifts available')" class="w-full px-4 py-3 flex items-center justify-between">
+          <span class="flex items-center gap-3 text-xs font-semibold text-gray-800"><i class="fa-solid fa-gift text-[#ff6b6b] w-5"></i> Gifts</span>
+          <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+        </button>
+        <button type="button" onclick="showToast('No coupons available')" class="w-full px-4 py-3 flex items-center justify-between">
+          <span class="flex items-center gap-3 text-xs font-semibold text-gray-800"><i class="fa-solid fa-ticket text-[#ff6b6b] w-5"></i> My Top-Up Coupons</span>
+          <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+        </button>
+        <button type="button" onclick="navigateTo('activity')" class="w-full px-4 py-3 flex items-center justify-between">
+          <span class="flex items-center gap-3 text-xs font-semibold text-gray-800"><i class="fa-solid fa-chart-simple text-[#ff6b6b] w-5"></i> Game statistics</span>
+          <i class="fa-solid fa-chevron-right text-gray-300 text-xs"></i>
+        </button>
+        <button type="button" onclick="showToast('Language: English')" class="w-full px-4 py-3 flex items-center justify-between">
+          <span class="flex items-center gap-3 text-xs font-semibold text-gray-800"><i class="fa-solid fa-globe text-[#ff6b6b] w-5"></i> Language</span>
+          <span class="flex items-center gap-2 text-xs text-gray-400">English <i class="fa-solid fa-chevron-right text-gray-300"></i></span>
+        </button>
+      </div>
+
+      <div class="mx-3 mt-3 bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+        <div class="text-xs font-extrabold text-gray-800 mb-3">Service center</div>
+        <div class="grid grid-cols-3 gap-y-4 text-center">
+          <button type="button" onclick="showToast('Settings')" class="flex flex-col items-center gap-1.5 text-[10px] font-medium text-gray-600"><i class="fa-solid fa-gear text-xl text-[#ff6b6b]"></i>Settings</button>
+          <button type="button" onclick="showToast('Feedback')" class="flex flex-col items-center gap-1.5 text-[10px] font-medium text-gray-600"><i class="fa-solid fa-clipboard-list text-xl text-[#ff6b6b]"></i>Feedback</button>
+          <button type="button" onclick="showToast('Announcement')" class="flex flex-col items-center gap-1.5 text-[10px] font-medium text-gray-600"><i class="fa-solid fa-bullhorn text-xl text-[#ff6b6b]"></i>Announcement</button>
+          <button type="button" onclick="showToast('Customer Service')" class="flex flex-col items-center gap-1.5 text-[10px] font-medium text-gray-600"><i class="fa-solid fa-headset text-xl text-[#ff6b6b]"></i>Customer Service</button>
+          <button type="button" onclick="showToast('Beginner\'s Guide')" class="flex flex-col items-center gap-1.5 text-[10px] font-medium text-gray-600"><i class="fa-solid fa-book-open text-xl text-[#ff6b6b]"></i>Beginner's Guide</button>
+          <button type="button" onclick="showToast('About Royal L Club')" class="flex flex-col items-center gap-1.5 text-[10px] font-medium text-gray-600"><i class="fa-solid fa-circle-info text-xl text-[#ff6b6b]"></i>About us</button>
+        </div>
+      </div>
+
+      <div class="mx-3 mt-4 pb-4">
+        <button type="button" onclick="showToast('Logged out (demo)')" class="w-full py-2.5 rounded-full border border-[#e53935] text-[#e53935] font-bold text-xs flex items-center justify-center gap-2 bg-white active:scale-95 transition">
+          <i class="fa-solid fa-power-off"></i> Log out
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STICKY 5-TAB BOTTOM NAV ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-gray-100 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] z-40 px-2 pt-1.5 pb-2">
+      <div class="grid grid-cols-5 items-end text-center">
+        <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-tab flex flex-col items-center gap-0.5 py-1 text-[#e53935]">
+          <i class="fa-solid fa-house text-lg"></i><span class="text-[10px] font-bold">Home</span>
+        </button>
+        <button type="button" data-nav="activity" onclick="navigateTo('activity')" class="nav-tab flex flex-col items-center gap-0.5 py-1 text-gray-400 relative">
+          <span class="relative inline-block">
+            <i class="fa-solid fa-bag-shopping text-lg"></i>
+            <span class="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-[#e53935]"></span>
+          </span>
+          <span class="text-[10px] font-semibold">Activity</span>
+        </button>
+        <button type="button" onclick="openWheelModal()" class="flex flex-col items-center -mt-7">
+          <div class="wheel-fab"><div class="wheel-go">GO</div></div>
+          <span class="text-[10px] font-extrabold text-[#e53935] mt-1 whitespace-nowrap">Get ₹500</span>
+        </button>
+        <button type="button" data-nav="promotion" onclick="navigateTo('promotion')" class="nav-tab flex flex-col items-center gap-0.5 py-1 text-gray-400">
+          <i class="fa-solid fa-sack-dollar text-lg"></i><span class="text-[10px] font-semibold">Promotion</span>
+        </button>
+        <button type="button" data-nav="account" onclick="navigateTo('account')" class="nav-tab flex flex-col items-center gap-0.5 py-1 text-gray-400">
+          <i class="fa-solid fa-user text-lg"></i><span class="text-[10px] font-semibold">Account</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== ROYAL L CLUB SCRIPT ==================== -->
+  <script>
+    const KEYS = {
+      BALANCE: 'royal_l_balance',
+      SAVED_UPI: 'royal_l_saved_upi',
+      OWNER_QR: 'royal_l_owner_qr',
+      OWNER_AVATAR: 'royal_l_owner_avatar',
+      WD_ATTEMPTS: 'royal_l_wd_attempts',
+      WD_LOCK_UNTIL: 'royal_l_wd_lock_until',
+      TURNOVER: 'royal_l_turnover',
+      DEP_HISTORY: 'royal_l_deposit_history',
+      WD_HISTORY: 'royal_l_wd_history'
+    };
+
+    const OWNER_PASS = '77';
+    const WITHDRAW_PASS = '54321';
+    const DEFAULT_UPI = 'repair123456789@ybl';
+    const DEFAULT_AVATAR = '31507.jpg';
+    let slideIndex = 0;
+    let activeDepositAmt = 0;
+    let pendingOwnerQrDataUrl = null;
+    let pendingOwnerAvatarDataUrl = null;
+    let wdTimers = [];
+
+    function initApp() {
+      if (localStorage.getItem(KEYS.BALANCE) === null) localStorage.setItem(KEYS.BALANCE, '4201.86');
+      if (localStorage.getItem(KEYS.SAVED_UPI) === null) localStorage.setItem(KEYS.SAVED_UPI, DEFAULT_UPI);
+      if (localStorage.getItem(KEYS.WD_ATTEMPTS) === null) localStorage.setItem(KEYS.WD_ATTEMPTS, '0');
+      if (localStorage.getItem(KEYS.WD_LOCK_UNTIL) === null) localStorage.setItem(KEYS.WD_LOCK_UNTIL, '0');
+      if (localStorage.getItem(KEYS.TURNOVER) === null) localStorage.setItem(KEYS.TURNOVER, '0');
+      if (localStorage.getItem(KEYS.DEP_HISTORY) === null) localStorage.setItem(KEYS.DEP_HISTORY, '[]');
+      if (localStorage.getItem(KEYS.WD_HISTORY) === null) localStorage.setItem(KEYS.WD_HISTORY, '[]');
+
+      syncUpiAndQr();
+      syncAccountAvatar();
+      syncUI();
+      setInterval(() => {
+        slideIndex = (slideIndex + 1) % 3;
+        goToSlide(slideIndex);
+      }, 3000);
+    }
+
+    function getBalance() { return parseFloat(localStorage.getItem(KEYS.BALANCE) || '0'); }
+    function setBalance(v) {
+      localStorage.setItem(KEYS.BALANCE, Math.max(0, Number(v)).toFixed(2));
+      syncUI();
+      if (typeof window.aviatorSyncBalance === 'function') window.aviatorSyncBalance();
+    }
+    function getSavedUpi() { return localStorage.getItem(KEYS.SAVED_UPI) || DEFAULT_UPI; }
+    function getOwnerQr() { return localStorage.getItem(KEYS.OWNER_QR) || ''; }
+    function getOwnerAvatar() { return localStorage.getItem(KEYS.OWNER_AVATAR) || ''; }
+    function getWdAttempts() { return parseInt(localStorage.getItem(KEYS.WD_ATTEMPTS) || '0', 10); }
+    function getLockUntil() { return parseInt(localStorage.getItem(KEYS.WD_LOCK_UNTIL) || '0', 10); }
+    function getTurnover() { return parseFloat(localStorage.getItem(KEYS.TURNOVER) || '0'); }
+    function getDepHistory() { try { return JSON.parse(localStorage.getItem(KEYS.DEP_HISTORY) || '[]'); } catch { return []; } }
+    function getWdHistory() { try { return JSON.parse(localStorage.getItem(KEYS.WD_HISTORY) || '[]'); } catch { return []; } }
+    function fmt(n) { return '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    function syncAccountAvatar() {
+      const savedAvatar = getOwnerAvatar();
+      const accImg = document.getElementById('account-avatar-img');
+      const accFallback = document.getElementById('account-avatar-fallback');
+      if (!accImg || !accFallback) return;
+
+      if (savedAvatar) {
+        accFallback.classList.add('hidden');
+        accImg.style.display = 'block';
+        accImg.src = savedAvatar;
+      } else {
+        accFallback.classList.add('hidden');
+        accImg.style.display = 'block';
+        accImg.src = DEFAULT_AVATAR;
+      }
+    }
+
+    function syncUpiAndQr() {
+      const upi = getSavedUpi();
+      const wdUpi = document.getElementById('wd-upi-input');
+      if (wdUpi && document.activeElement !== wdUpi) wdUpi.value = upi;
+      const depUpi = document.getElementById('deposit-upi-display');
+      if (depUpi) depUpi.textContent = upi;
+
+      const qrData = getOwnerQr();
+      const depImg = document.getElementById('deposit-owner-qr-img');
+      const fallbackSvg = document.getElementById('fallback-qr-svg');
+      if (depImg && fallbackSvg) {
+        if (qrData) {
+          depImg.src = qrData;
+          depImg.classList.remove('hidden');
+          fallbackSvg.classList.add('hidden');
+        } else {
+          depImg.src = '';
+          depImg.classList.add('hidden');
+          fallbackSvg.classList.remove('hidden');
+        }
+      }
+    }
+
+    function syncUI() {
+      document.querySelectorAll('.live-balance').forEach(el => el.textContent = fmt(getBalance()));
+      const cyc = document.getElementById('activity-cycles');
+      if (cyc) cyc.textContent = `${getWdAttempts() % 3} / 3`;
+      const trn = document.getElementById('activity-turnover');
+      if (trn) trn.textContent = '₹' + Number(getTurnover()).toLocaleString('en-IN');
+      const rem = document.getElementById('wd-remaining');
+      if (rem) rem.textContent = Math.max(0, 3 - (getWdAttempts() % 3));
+      const avBal = document.getElementById('balanceValue');
+      if (avBal) avBal.textContent = getBalance().toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      syncUpiAndQr();
+      syncAccountAvatar();
+      checkLock();
+      renderDepHistory();
+      renderWdHistory();
+      renderActivityTx();
+    }
+
+    function openOwnerAuthModal() {
+      document.getElementById('owner-pass-input').value = '';
+      document.getElementById('owner-auth-err').classList.add('hidden');
+      const m = document.getElementById('owner-auth-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      setTimeout(() => document.getElementById('owner-pass-input').focus(), 100);
+    }
+
+    function closeOwnerAuthModal() {
+      const m = document.getElementById('owner-auth-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function verifyOwnerPassword() {
+      const val = document.getElementById('owner-pass-input').value.trim();
+      const err = document.getElementById('owner-auth-err');
+      if (val === OWNER_PASS) {
+        closeOwnerAuthModal();
+        openOwnerPanel();
+      } else {
+        err.textContent = 'Incorrect password.';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function openOwnerPanel() {
+      pendingOwnerQrDataUrl = getOwnerQr();
+      pendingOwnerAvatarDataUrl = getOwnerAvatar();
+      const upi = getSavedUpi();
+      document.getElementById('owner-upi-input').value = upi;
+      document.getElementById('owner-upi-preview').textContent = upi;
+      document.getElementById('owner-qr-file').value = '';
+      document.getElementById('owner-avatar-file').value = '';
+      renderOwnerQrPreview(pendingOwnerQrDataUrl);
+      renderOwnerAvatarPreview(pendingOwnerAvatarDataUrl);
+      const m = document.getElementById('owner-panel-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeOwnerPanel() {
+      const m = document.getElementById('owner-panel-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderOwnerAvatarPreview(dataUrl) {
+      const img = document.getElementById('owner-avatar-preview');
+      const empty = document.getElementById('owner-avatar-empty');
+      if (!img || !empty) return;
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        empty.classList.add('hidden');
+      } else {
+        img.src = DEFAULT_AVATAR;
+        img.classList.remove('hidden');
+        empty.classList.add('hidden');
+      }
+    }
+
+    function handleOwnerAvatarUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        pendingOwnerAvatarDataUrl = e.target.result;
+        renderOwnerAvatarPreview(pendingOwnerAvatarDataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetOwnerAvatar() {
+      pendingOwnerAvatarDataUrl = '';
+      localStorage.removeItem(KEYS.OWNER_AVATAR);
+      document.getElementById('owner-avatar-file').value = '';
+      renderOwnerAvatarPreview('');
+      syncAccountAvatar();
+      showToast('Profile photo reset to default');
+    }
+
+    function renderOwnerQrPreview(dataUrl) {
+      const img = document.getElementById('owner-qr-preview');
+      const empty = document.getElementById('owner-qr-empty');
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        empty.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        empty.classList.remove('hidden');
+      }
+    }
+
+    function updateOwnerUpiPreview(val) {
+      document.getElementById('owner-upi-preview').textContent = val.trim() || DEFAULT_UPI;
+    }
+
+    function handleOwnerQrUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        pendingOwnerQrDataUrl = e.target.result;
+        renderOwnerQrPreview(pendingOwnerQrDataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetOwnerQr() {
+      pendingOwnerQrDataUrl = '';
+      localStorage.removeItem(KEYS.OWNER_QR);
+      document.getElementById('owner-qr-file').value = '';
+      renderOwnerQrPreview('');
+      syncUpiAndQr();
+      showToast('Custom QR reset to default');
+    }
+
+    function saveOwnerSettings() {
+      const newUpi = document.getElementById('owner-upi-input').value.trim() || DEFAULT_UPI;
+      localStorage.setItem(KEYS.SAVED_UPI, newUpi);
+      if (pendingOwnerQrDataUrl) {
+        localStorage.setItem(KEYS.OWNER_QR, pendingOwnerQrDataUrl);
+      } else {
+        localStorage.removeItem(KEYS.OWNER_QR);
+      }
+      if (pendingOwnerAvatarDataUrl) {
+        localStorage.setItem(KEYS.OWNER_AVATAR, pendingOwnerAvatarDataUrl);
+      } else {
+        localStorage.removeItem(KEYS.OWNER_AVATAR);
+      }
+      syncUpiAndQr();
+      syncAccountAvatar();
+      closeOwnerPanel();
+      showToast('Owner settings & profile photo saved!');
+    }
+
+    function checkLock() {
+      const lock = getLockUntil();
+      const banner = document.getElementById('wd-lock-banner');
+      const txt = document.getElementById('wd-lock-text');
+      const btn = document.getElementById('wd-submit-btn');
+      if (!banner || !btn) return false;
+      if (lock > Date.now()) {
+        banner.classList.remove('hidden');
+        txt.textContent = 'Lock expires at: ' + new Date(lock).toLocaleString('en-IN');
+        btn.disabled = true;
+        btn.textContent = 'Withdrawals Locked (6h)';
+        return true;
+      }
+      banner.classList.add('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Withdraw';
+      return false;
+    }
+
+    function showOverlay(title, subtitle = '') {
+      const ov = document.getElementById('processing-overlay');
+      document.getElementById('processing-title').textContent = title;
+      const sub = document.getElementById('processing-subtitle');
+      if (subtitle) { sub.textContent = subtitle; sub.classList.remove('hidden'); }
+      else { sub.classList.add('hidden'); }
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    }
+    function hideOverlay() {
+      const ov = document.getElementById('processing-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    function navigateTo(view) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      const el = document.getElementById('view-' + view);
+      if (el) el.classList.add('active');
+
+      document.body.classList.toggle('aviator-fullscreen', view === 'aviator');
+
+      document.querySelectorAll('.nav-tab').forEach(t => {
+        const active = t.dataset.nav === view;
+        t.classList.toggle('text-[#e53935]', active);
+        t.classList.toggle('text-gray-400', !active);
+      });
+      if (view === 'deposit') resetDepositUI();
+      if (view === 'aviator' && typeof window.onOpenAviator === 'function') {
+        requestAnimationFrame(() => window.onOpenAviator());
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      syncUI();
+    }
+
+    function goToSlide(i) {
+      slideIndex = i;
+      const track = document.getElementById('carousel-track');
+      if (track) track.style.transform = `translateX(-${i * 33.3333}%)`;
+      document.querySelectorAll('.carousel-dot').forEach((d, idx) => {
+        d.className = idx === i
+          ? 'carousel-dot w-4 h-1.5 rounded-full bg-white transition-all'
+          : 'carousel-dot w-1.5 h-1.5 rounded-full bg-white/50 transition-all';
+      });
+    }
+
+    function setCatTab(btn) {
+      document.querySelectorAll('.cat-tab').forEach(t => {
+        t.className = 'cat-tab flex-shrink-0 bg-transparent rounded-xl px-3 py-1.5 text-xs font-semibold text-gray-600 flex items-center gap-1.5';
+      });
+      btn.className = 'cat-tab flex-shrink-0 bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-bold text-[#e53935] shadow-sm flex items-center gap-1.5';
+    }
+
+    function refreshBalance(btn) {
+      const ic = btn.querySelector('i');
+      if (ic) ic.classList.add('fa-spin');
+      setTimeout(() => { syncUI(); if (ic) ic.classList.remove('fa-spin'); showToast('Balance synced'); }, 350);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('app-toast');
+      document.getElementById('app-toast-text').textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function copyText(str, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(msg || 'Copied!'); } catch { showToast('Copy failed'); }
+      document.body.removeChild(ta);
+    }
+
+    function openWheelModal() {
+      const m = document.getElementById('wheel-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeWheelModal() {
+      const m = document.getElementById('wheel-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function spinWheelBonus() {
+      const w = document.getElementById('modal-wheel');
+      const btn = document.getElementById('modal-spin-btn');
+      btn.disabled = true;
+      w.classList.remove('spin-animate');
+      void w.offsetWidth;
+      w.classList.add('spin-animate');
+      setTimeout(() => {
+        setBalance(getBalance() + 500);
+        btn.disabled = false;
+        closeWheelModal();
+        showToast('+₹500.00 Demo Bonus Added!');
+      }, 2200);
+    }
+
+    function selectPreset(amt, btn) {
+      document.getElementById('dep-amount-input').value = amt;
+      document.querySelectorAll('.dep-preset').forEach(b => {
+        b.className = 'dep-preset py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-extrabold text-gray-700';
+      });
+      btn.className = 'dep-preset py-2.5 rounded-xl border border-[#e53935] bg-red-50 text-xs font-extrabold text-[#e53935]';
+    }
+    function resetDepositUI() {
+      document.getElementById('dep-step-amount').classList.remove('hidden');
+      document.getElementById('dep-step-qr').classList.add('hidden');
+      document.getElementById('dep-step-result').classList.add('hidden');
+      document.getElementById('dep-amount-err').classList.add('hidden');
+      document.getElementById('dep-utr-input').value = '';
+    }
+    function initiateDepositQR() {
+      const err = document.getElementById('dep-amount-err');
+      err.classList.add('hidden');
+      const amt = parseFloat(document.getElementById('dep-amount-input').value);
+      if (isNaN(amt) || amt <= 0) {
+        err.textContent = 'Please enter a valid deposit amount.';
+        err.classList.remove('hidden');
+        return;
+      }
+      activeDepositAmt = amt;
+      showOverlay('Generating QR code...', 'Please wait...');
+      setTimeout(() => {
+        hideOverlay();
+        syncUpiAndQr();
+        document.getElementById('dep-step-amount').classList.add('hidden');
+        document.getElementById('dep-qr-amount').textContent = fmt(amt);
+        document.getElementById('dep-step-qr').classList.remove('hidden');
+      }, 2000);
+    }
+    function submitDepositUTR() {
+      const utr = document.getElementById('dep-utr-input').value.trim();
+      showOverlay('Verifying Payment...', 'Please wait while we confirm your UTR.');
+      setTimeout(() => {
+        hideOverlay();
+        const isValid = /^\d{12}$/.test(utr);
+        const hist = getDepHistory();
+        hist.unshift({
+          type: 'Deposit',
+          amount: activeDepositAmt,
+          utr: utr || 'N/A',
+          time: new Date().toISOString().slice(0, 19).replace('T', ' '),
+          status: isValid ? 'Completed' : 'Failed'
+        });
+        localStorage.setItem(KEYS.DEP_HISTORY, JSON.stringify(hist));
+
+        document.getElementById('dep-step-qr').classList.add('hidden');
+        const res = document.getElementById('dep-step-result');
+        const icon = document.getElementById('dep-res-icon');
+        const title = document.getElementById('dep-res-title');
+        const desc = document.getElementById('dep-res-desc');
+
+        if (isValid) {
+          setBalance(getBalance() + activeDepositAmt);
+          document.getElementById('dep-utr-input').value = '';
+          icon.className = 'w-16 h-16 mx-auto rounded-full flex items-center justify-center text-white text-3xl shadow-md bg-emerald-500';
+          icon.innerHTML = '<i class="fa-solid fa-check"></i>';
+          title.className = 'text-base font-extrabold text-emerald-600';
+          title.textContent = 'Deposit Completed';
+          desc.textContent = `${fmt(activeDepositAmt)} has been added to your wallet balance.`;
+          showToast(`+${fmt(activeDepositAmt)} deposited!`);
+        } else {
+          icon.className = 'w-16 h-16 mx-auto rounded-full flex items-center justify-center text-white text-3xl shadow-md bg-red-500';
+          icon.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+          title.className = 'text-base font-extrabold text-red-600';
+          title.textContent = 'Verification failed: invalid UTR.';
+          desc.textContent = 'Your payment could not be verified. Please check your UTR and try again.';
+        }
+        res.classList.remove('hidden');
+        syncUI();
+      }, 10000);
+    }
+
+    function renderDepHistory() {
+      const el = document.getElementById('dep-history-list');
+      if (!el) return;
+      const list = getDepHistory();
+      if (!list.length) { el.innerHTML = 'No deposits yet.'; return; }
+      el.innerHTML = list.map(i => `
+        <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-gray-800">${fmt(i.amount)}</div>
+            <div class="text-[10px] text-gray-400 font-mono">UTR: ${i.utr}</div>
+            <div class="text-[10px] text-gray-400">${i.time}</div>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${i.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-600'}">${i.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectWdMethod(type, btn) {
+      document.querySelectorAll('.wd-method-tab').forEach(b => {
+        b.className = 'wd-method-tab bg-white border border-gray-200 text-gray-600 rounded-xl py-3 flex flex-col items-center gap-1 shadow-sm';
+      });
+      if (type === 'upi') {
+        btn.className = 'wd-method-tab bg-[#5F259F] border border-[#5F259F] text-white rounded-xl py-3 flex flex-col items-center gap-1 shadow-md';
+      } else {
+        btn.className = 'wd-method-tab bg-[#e53935] border border-[#e53935] text-white rounded-xl py-3 flex flex-col items-center gap-1 shadow-md';
+      }
+    }
+    function saveUpiValue(val) {
+      const cleaned = val.trim();
+      localStorage.setItem(KEYS.SAVED_UPI, cleaned);
+      const depUpi = document.getElementById('deposit-upi-display');
+      if (depUpi) depUpi.textContent = cleaned || DEFAULT_UPI;
+    }
+    function updateWdReceived() {
+      const v = parseFloat(document.getElementById('wd-amount-input').value) || 0;
+      document.getElementById('wd-received').textContent = fmt(v);
+    }
+    function setWdAll() {
+      document.getElementById('wd-amount-input').value = getBalance().toFixed(2);
+      updateWdReceived();
+    }
+    function showPhonePeToast(amount) {
+      const toast = document.getElementById('phonepe-toast');
+      document.getElementById('phonepe-toast-msg').textContent = `${fmt(amount)} received via PhonePe`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+    function closeIllegalModal() {
+      const m = document.getElementById('illegal-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function clearWdTimers() { wdTimers.forEach(t => clearTimeout(t)); wdTimers = []; }
+
+    function submitWithdrawal() {
+      const err = document.getElementById('wd-err-box');
+      err.classList.add('hidden');
+      if (checkLock()) { err.textContent = 'Withdrawals are locked for 6 hours.'; err.classList.remove('hidden'); return; }
+
+      const amtEl = document.getElementById('wd-amount-input');
+      const passEl = document.getElementById('wd-pass-input');
+      const amt = parseFloat(amtEl.value);
+      const pass = passEl.value.trim();
+      const upi = document.getElementById('wd-upi-input').value.trim();
+
+      if (!upi) { err.textContent = 'Please enter your PhonePe UPI ID.'; err.classList.remove('hidden'); return; }
+      if (isNaN(amt) || amt <= 0) { err.textContent = 'Please enter a valid amount.'; err.classList.remove('hidden'); return; }
+      if (amt > getBalance()) { err.textContent = 'Insufficient wallet balance.'; err.classList.remove('hidden'); return; }
+      if (pass !== WITHDRAW_PASS) { err.textContent = 'Invalid withdrawal password.'; err.classList.remove('hidden'); return; }
+
+      amtEl.value = '';
+      passEl.value = '';
+      updateWdReceived();
+
+      clearWdTimers();
+      const btn = document.getElementById('wd-submit-btn');
+      btn.disabled = true;
+
+      const attempts = getWdAttempts() + 1;
+      localStorage.setItem(KEYS.WD_ATTEMPTS, String(attempts));
+      const cycle = ((attempts - 1) % 3) + 1;
+
+      const record = {
+        type: 'UPI',
+        amount: amt,
+        upi,
+        orderNo: 'WD' + Date.now(),
+        utr: String(Math.floor(100000000000 + Math.random() * 899999999999)),
+        time: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        status: 'Pending'
+      };
+      const hist = getWdHistory();
+      hist.unshift(record);
+      localStorage.setItem(KEYS.WD_HISTORY, JSON.stringify(hist));
+      renderWdHistory();
+
+      const histCard = document.getElementById('wd-history-card');
+      if (histCard) histCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      const pendingMs = cycle === 1 ? 20000 : 7000;
+      const processingMs = 10000;
+      const extraMs = cycle === 2 ? 15000 : 0;
+
+      wdTimers.push(setTimeout(() => {
+        record.status = 'Processing';
+        localStorage.setItem(KEYS.WD_HISTORY, JSON.stringify(hist));
+        renderWdHistory();
+
+        wdTimers.push(setTimeout(() => {
+          if (cycle === 3) {
+            setBalance(getBalance() - amt);
+            localStorage.setItem(KEYS.TURNOVER, '10000');
+            localStorage.setItem(KEYS.WD_LOCK_UNTIL, String(Date.now() + 6 * 60 * 60 * 1000));
+            record.status = 'Failed';
+            localStorage.setItem(KEYS.WD_HISTORY, JSON.stringify(hist));
+            const m = document.getElementById('illegal-modal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            syncUI();
+          } else {
+            const done = () => {
+              setBalance(getBalance() - amt);
+              record.status = 'Completed';
+              localStorage.setItem(KEYS.WD_HISTORY, JSON.stringify(hist));
+              showPhonePeToast(amt);
+              btn.disabled = false;
+              syncUI();
+            };
+            if (extraMs > 0) wdTimers.push(setTimeout(done, extraMs));
+            else done();
+          }
+        }, processingMs));
+      }, pendingMs));
+    }
+
+    function renderWdHistory() {
+      const el = document.getElementById('wd-history-list');
+      if (!el) return;
+      const list = getWdHistory();
+      if (!list.length) { el.innerHTML = 'No withdrawals yet.'; return; }
+      el.innerHTML = list.map(i => {
+        let badgeClass = 'bg-purple-100 text-[#5F259F]';
+        let iconHtml = '<i class="fa-solid fa-clock text-[9px]"></i>';
+        if (i.status === 'Processing') {
+          badgeClass = 'bg-blue-100 text-blue-700';
+          iconHtml = '<i class="fa-solid fa-arrows-rotate fa-spin text-[9px]"></i>';
+        } else if (i.status === 'Completed') {
+          badgeClass = 'bg-emerald-100 text-emerald-700';
+          iconHtml = '<i class="fa-solid fa-circle-check text-[9px]"></i>';
+        } else if (i.status === 'Failed') {
+          badgeClass = 'bg-red-100 text-red-600';
+          iconHtml = '<i class="fa-solid fa-triangle-exclamation text-[9px]"></i>';
+        }
+        return `
+          <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="bg-[#e53935] text-white text-[10px] font-bold px-2.5 py-0.5 rounded">Withdraw</span>
+              <span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${badgeClass}">${iconHtml} ${i.status}</span>
+            </div>
+            <div class="flex justify-between text-[11px]"><span class="text-gray-400">Balance</span><strong class="text-orange-500">${fmt(i.amount)}</strong></div>
+            <div class="flex justify-between text-[11px]"><span class="text-gray-400">Type</span><span class="font-semibold text-gray-700">${i.type}</span></div>
+            <div class="flex justify-between text-[11px]"><span class="text-gray-400">Time</span><span class="text-gray-600">${i.time}</span></div>
+            <div class="flex justify-between text-[11px]"><span class="text-gray-400">Order number</span><span class="font-mono text-gray-600">${i.orderNo}</span></div>
+            <div class="flex justify-between text-[11px]"><span class="text-gray-400">UTR</span><span class="font-mono text-gray-600">${i.utr}</span></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActivityTx() {
+      const el = document.getElementById('activity-tx-list');
+      if (!el) return;
+      const combined = [...getDepHistory(), ...getWdHistory()].sort((a, b) => (b.time || '').localeCompare(a.time || '')).slice(0, 10);
+      if (!combined.length) { el.innerHTML = 'No transactions yet.'; return; }
+      el.innerHTML = combined.map(i => `
+        <div class="bg-gray-50 rounded-xl p-2.5 border border-gray-100 flex items-center justify-between">
+          <div>
+            <div class="font-bold text-gray-800">${i.type} • ${fmt(i.amount)}</div>
+            <div class="text-[10px] text-gray-400">${i.time}</div>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${i.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'Failed' ? 'bg-red-100 text-red-600' : 'bg-purple-100 text-[#5F259F]')}">${i.status}</span>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+
+  <!-- ==================== INTEGRATED AVIATOR GAME SCRIPT (SHARED BALANCE) ==================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      const BALANCE_KEY = "royal_l_balance";
+
+      const TOP_RECORDS = {
+        day: [
+          { dt: "31.12.26 06:32", x: "632.84x" },
+          { dt: "31.12.26 06:52", x: "301.76x" },
+          { dt: "31.12.26 10:15", x: "296.04x" },
+          { dt: "31.12.26 09:44", x: "295.75x" },
+          { dt: "31.12.26 00:47", x: "295.52x" },
+          { dt: "31.12.26 01:28", x: "254.98x" },
+          { dt: "31.12.26 05:14", x: "244.68x" },
+          { dt: "30.12.26 22:11", x: "242.76x" },
+          { dt: "31.12.26 02:26", x: "237.43x" },
+          { dt: "31.12.26 05:39", x: "229.69x" },
+          { dt: "31.12.26 06:08", x: "205.14x" },
+          { dt: "31.12.26 05:12", x: "202.35x" },
+          { dt: "31.12.26 00:34", x: "189.32x" },
+          { dt: "31.12.26 09:29", x: "171.26x" },
+          { dt: "31.12.26 08:39", x: "149.86x" },
+          { dt: "31.12.26 03:13", x: "112.34x" },
+          { dt: "31.12.26 03:18", x: "110.41x" },
+          { dt: "31.12.26 09:54", x: "96.50x" },
+          { dt: "30.12.26 21:57", x: "87.06x" },
+          { dt: "31.12.26 03:15", x: "81.43x" }
+        ],
+        month: [
+          { dt: "30.12.26 04:48", x: "3,935.33x" },
+          { dt: "02.12.26 00:45", x: "3,389.01x" },
+          { dt: "10.12.26 04:51", x: "2,467.42x" },
+          { dt: "07.12.26 02:12", x: "1,938.52x" },
+          { dt: "26.12.26 03:59", x: "1,107.84x" },
+          { dt: "25.12.26 03:07", x: "1,062.25x" },
+          { dt: "02.12.26 12:43", x: "1,059.96x" },
+          { dt: "01.12.26 12:43", x: "1,019.15x" },
+          { dt: "26.12.26 05:58", x: "997.88x" },
+          { dt: "24.12.26 04:38", x: "995.09x" },
+          { dt: "19.12.26 16:37", x: "990.68x" },
+          { dt: "07.12.26 15:55", x: "990.42x" },
+          { dt: "08.12.26 06:37", x: "987.05x" },
+          { dt: "24.12.26 02:57", x: "985.73x" },
+          { dt: "22.12.26 16:55", x: "985.01x" },
+          { dt: "05.12.26 20:11", x: "984.21x" },
+          { dt: "13.12.26 05:08", x: "981.47x" },
+          { dt: "15.12.26 03:47", x: "979.39x" },
+          { dt: "07.12.26 08:12", x: "974.86x" },
+          { dt: "24.12.26 07:09", x: "971.88x" }
+        ],
+        year: [
+          { dt: "13.11.26 23:54", x: "500,000.00x" },
+          { dt: "19.03.26 15:09", x: "500,000.00x" },
+          { dt: "08.09.26 20:57", x: "458,672.05x" },
+          { dt: "02.02.26 06:29", x: "385,181.05x" },
+          { dt: "12.06.26 03:52", x: "174,504.40x" },
+          { dt: "05.07.26 14:05", x: "171,734.95x" },
+          { dt: "20.02.26 08:16", x: "150,309.13x" },
+          { dt: "28.09.26 01:57", x: "147,129.47x" },
+          { dt: "19.11.26 13:34", x: "136,921.75x" },
+          { dt: "20.07.26 09:25", x: "107,222.19x" },
+          { dt: "05.04.26 07:04", x: "107,021.12x" },
+          { dt: "11.01.26 08:51", x: "101,726.77x" },
+          { dt: "03.05.26 22:03", x: "97,193.87x" },
+          { dt: "15.01.26 02:50", x: "96,317.52x" },
+          { dt: "28.02.26 23:09", x: "83,083.08x" },
+          { dt: "08.08.26 11:40", x: "79,250.50x" },
+          { dt: "31.01.26 10:44", x: "74,048.52x" },
+          { dt: "24.02.26 02:25", x: "58,504.68x" },
+          { dt: "29.04.26 07:31", x: "47,880.91x" },
+          { dt: "28.06.26 19:00", x: "47,813.87x" }
+        ]
+      };
+
+      const SHIELD_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>`;
+
+      const MAX_BET = 8000;
+      const MIN_BET = 10;
+      let roundId = 45238391;
+      let phase = "WAITING";
+      let multiplier = 1.0;
+      let crashPoint = 1.97;
+      let waitingDuration = 5000;
+      let crashedDuration = 2800;
+      let phaseStartTime = performance.now();
+      let rayAngle = 0;
+
+      let history = [
+        1.37, 5.85, 1.36, 1.66, 1.44, 4.38, 2.39, 1.00, 2.18, 24.19, 1.18, 1.38, 23.68, 1.54, 1.25,
+        1.09, 1.06, 6.89, 1.04, 1.03, 1.88, 2.76, 6.90, 1.84, 4.69, 4.74, 1.87, 2.19, 4.72, 1.29,
+        4.28, 1.01, 1.10, 1.71, 2.06, 1.96, 1.00, 1.53, 1.85, 12.33, 1.15, 3.15, 6.38, 4.45, 1.00,
+        3.04, 1.09, 13.23, 2.22, 2.06
+      ];
+
+      const panels = [
+        { amount: 10.0, state: "IDLE", betAmount: 0, cashedOut: false },
+        { amount: 10.0, state: "IDLE", betAmount: 0, cashedOut: false }
+      ];
+
+      let activeSideTab = "all";
+      let activeTopPeriod = "day";
+      let bots = [];
+      let myBets = [];
+
+      const viewAviator = document.getElementById("view-aviator");
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const canvasWrapper = document.getElementById("canvasWrapper");
+      const multiplierDisplay = document.getElementById("multiplierDisplay");
+      const flewAwayText = document.getElementById("flewAwayText");
+      const waitingBox = document.getElementById("waitingBox");
+      const progressFill = document.getElementById("progressFill");
+      const beforeCrashDisplay = document.getElementById("beforeCrashDisplay");
+      const roundIdText = document.getElementById("roundIdText");
+      const pingText = document.getElementById("pingText");
+      const balanceValue = document.getElementById("balanceValue");
+      const historySection = document.getElementById("historySection");
+      const historyBarWrap = document.getElementById("historyBarWrap");
+      const historyBar = document.getElementById("historyBar");
+      const historyToggleBtn = document.getElementById("historyToggleBtn");
+      const historyCloseBtn = document.getElementById("historyCloseBtn");
+      const roundHistoryOverlay = document.getElementById("roundHistoryOverlay");
+      const roundHistoryGrid = document.getElementById("roundHistoryGrid");
+      const betsList = document.getElementById("betsList");
+      const betsCountLabel = document.getElementById("betsCountLabel");
+      const betsCountHeader = document.getElementById("betsCountHeader");
+      const betsTableHeader = document.getElementById("betsTableHeader");
+      const topTableHeader = document.getElementById("topTableHeader");
+      const topFilters = document.getElementById("topFilters");
+      const toastContainer = document.getElementById("toastContainer");
+
+      function getSharedBalance() {
+        return parseFloat(localStorage.getItem(BALANCE_KEY) || "0");
+      }
+
+      function setSharedBalance(val) {
+        const next = Math.max(0, Number(val));
+        localStorage.setItem(BALANCE_KEY, next.toFixed(2));
+        updateBalanceUI();
+        if (typeof syncUI === "function") syncUI();
+      }
+
+      function formatINR(num) {
+        return Number(num).toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function pillClass(val) {
+        if (val < 2.0) return "pill-blue";
+        if (val < 10.0) return "pill-purple";
+        return "pill-pink";
+      }
+
+      function showAvToast(msg, isError = false) {
+        const el = document.createElement("div");
+        el.className = "av-toast" + (isError ? " error" : "");
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function updateBalanceUI() {
+        const bal = getSharedBalance();
+        balanceValue.textContent = formatINR(bal);
+        document.querySelectorAll(".live-balance").forEach((el) => {
+          el.textContent = "₹" + formatINR(bal);
+        });
+      }
+
+      window.aviatorSyncBalance = updateBalanceUI;
+
+      function renderHistory() {
+        historyBar.innerHTML = "";
+        roundHistoryGrid.innerHTML = "";
+
+        history.slice(0, 22).forEach((val) => {
+          const span = document.createElement("span");
+          span.className = `history-pill ${pillClass(val)}`;
+          span.textContent = val.toFixed(2) + "x";
+          historyBar.appendChild(span);
+        });
+
+        history.forEach((val) => {
+          const span = document.createElement("span");
+          span.className = `history-pill ${pillClass(val)}`;
+          span.textContent = val.toFixed(2) + "x";
+          roundHistoryGrid.appendChild(span);
+        });
+      }
+
+      function setHistoryOpen(isOpen) {
+        historySection.classList.toggle("open", isOpen);
+        historyBarWrap.setAttribute("aria-expanded", String(isOpen));
+        roundHistoryOverlay.setAttribute("aria-hidden", String(!isOpen));
+      }
+
+      function toggleHistoryOverlay() {
+        setHistoryOpen(!historySection.classList.contains("open"));
+      }
+
+      function generateCrashPoint() {
+        const r = Math.random();
+        if (r < 0.04) return 1.00;
+        if (r < 0.55) return parseFloat((1.05 + Math.random() * 1.15).toFixed(2));
+        if (r < 0.88) return parseFloat((2.15 + Math.random() * 6.5).toFixed(2));
+        return parseFloat((8.5 + Math.random() * 24).toFixed(2));
+      }
+
+      function startPredictorCycle() {
+        const SHOW_MS = 120000;
+        const HIDE_MS = 180000;
+        function showPredictor() {
+          beforeCrashDisplay.style.display = "";
+          beforeCrashDisplay.style.visibility = "visible";
+          beforeCrashDisplay.style.opacity = "";
+          setTimeout(hidePredictor, SHOW_MS);
+        }
+        function hidePredictor() {
+          beforeCrashDisplay.style.display = "none";
+          beforeCrashDisplay.style.visibility = "hidden";
+          beforeCrashDisplay.style.opacity = "0";
+          setTimeout(showPredictor, HIDE_MS);
+        }
+        showPredictor();
+      }
+
+      const avatarColors = [
+        "#e53935", "#d81b60", "#8e24aa", "#5e35b1", "#3949ab",
+        "#1e88e5", "#039be5", "#00897b", "#43a047", "#f4511e", "#6d4c41"
+      ];
+
+      function generateBots() {
+        const chars = "1234567890abcdefkmnpqrst";
+        const newBots = [];
+        for (let i = 0; i < 50; i++) {
+          const first = chars[Math.floor(Math.random() * chars.length)];
+          const last = chars[Math.floor(Math.random() * chars.length)];
+          const user = `${first}***${last}`;
+          const color = avatarColors[Math.floor(Math.random() * avatarColors.length)];
+          let amount;
+          if (i < 4) amount = 8000;
+          else if (i < 14) amount = Math.floor(Math.random() * 40 + 15) * 100;
+          else amount = Math.floor(Math.random() * 14 + 1) * 100;
+          const target = parseFloat((1.12 + Math.pow(Math.random(), 1.8) * 9.5).toFixed(2));
+          newBots.push({
+            id: i, user, color, amount, target,
+            cashedOut: false, cashOutMult: 0, cashOutINR: 0
+          });
+        }
+        newBots.sort((a, b) => b.amount - a.amount);
+        bots = newBots;
+        renderSidebar();
+      }
+
+      function renderSidebar() {
+        betsList.innerHTML = "";
+        if (activeSideTab === "all") {
+          topFilters.classList.remove("visible");
+          betsCountHeader.style.display = "flex";
+          betsTableHeader.style.display = "grid";
+          topTableHeader.style.display = "none";
+          betsCountLabel.textContent = "1638";
+
+          const fragment = document.createDocumentFragment();
+          bots.forEach((bot) => {
+            const row = document.createElement("div");
+            row.className = "bet-row" + (bot.cashedOut ? " won" : "");
+            row.id = `bot-row-${bot.id}`;
+            const multHtml = bot.cashedOut
+              ? `<span class="mult-badge ${pillClass(bot.cashOutMult)}">${bot.cashOutMult.toFixed(2)}x</span>`
+              : "";
+            const cashoutText = bot.cashedOut ? formatINR(bot.cashOutINR) : "";
+            row.innerHTML = `
+              <div class="bot-user">
+                <span class="bot-avatar" style="background:${bot.color}">${bot.user[0].toUpperCase()}</span>
+                <span>${bot.user}</span>
+              </div>
+              <div class="bot-amount">${formatINR(bot.amount)}</div>
+              <div class="bot-mult">${multHtml}</div>
+              <div class="bot-cashout">${cashoutText}</div>
+            `;
+            fragment.appendChild(row);
+          });
+          betsList.appendChild(fragment);
+        } else if (activeSideTab === "my") {
+          topFilters.classList.remove("visible");
+          betsCountHeader.style.display = "flex";
+          betsTableHeader.style.display = "grid";
+          topTableHeader.style.display = "none";
+          betsCountLabel.textContent = myBets.length.toString();
+
+          if (myBets.length === 0) {
+            betsList.innerHTML = `<div class="empty-state">No bets placed yet.</div>`;
+            return;
+          }
+          const fragment = document.createDocumentFragment();
+          myBets.forEach((b) => {
+            const row = document.createElement("div");
+            row.className = "bet-row" + (b.won ? " won" : "");
+            const multHtml = b.won
+              ? `<span class="mult-badge ${pillClass(b.mult)}">${b.mult.toFixed(2)}x</span>`
+              : `<span class="mult-badge" style="color:#ff5a5a">—</span>`;
+            row.innerHTML = `
+              <div class="bot-user">
+                <span class="bot-avatar" style="background:#28a909">Y</span>
+                <span>You</span>
+              </div>
+              <div class="bot-amount">${formatINR(b.amount)}</div>
+              <div class="bot-mult">${multHtml}</div>
+              <div class="bot-cashout">${b.won ? formatINR(b.cashOut) : "0.00"}</div>
+            `;
+            fragment.appendChild(row);
+          });
+          betsList.appendChild(fragment);
+        } else {
+          topFilters.classList.add("visible");
+          betsCountHeader.style.display = "none";
+          betsTableHeader.style.display = "none";
+          topTableHeader.style.display = "grid";
+
+          const records = TOP_RECORDS[activeTopPeriod] || [];
+          const fragment = document.createDocumentFragment();
+          records.forEach((rec) => {
+            const row = document.createElement("div");
+            row.className = "top-row";
+            row.innerHTML = `
+              <div class="top-datetime">${rec.dt}</div>
+              <div class="top-x">${rec.x}</div>
+              <div class="shield-icon">${SHIELD_SVG}</div>
+            `;
+            fragment.appendChild(row);
+          });
+          betsList.appendChild(fragment);
+        }
+      }
+
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvasWrapper.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      window.onOpenAviator = function () {
+        resizeCanvas();
+        updateBalanceUI();
+      };
+
+      function drawPlane(x, y, angleRad) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angleRad);
+        ctx.scale(1.05, 1.05);
+
+        ctx.shadowColor = "rgba(229, 5, 57, 0.55)";
+        ctx.shadowBlur = 12;
+
+        ctx.strokeStyle = "#8a0422";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(6, 7); ctx.lineTo(10, 14);
+        ctx.moveTo(14, 7); ctx.lineTo(10, 14);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1b1c1d";
+        ctx.beginPath();
+        ctx.arc(10, 14, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#e50539";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#e50539";
+        ctx.beginPath();
+        ctx.moveTo(-26, 2);
+        ctx.lineTo(-32, -13);
+        ctx.quadraticCurveTo(-28, -16, -21, -13);
+        ctx.lineTo(-14, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#8a0422";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff2b5c";
+        ctx.beginPath();
+        ctx.moveTo(-25, 4); ctx.lineTo(-30, 8); ctx.lineTo(-16, 7);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#e50539";
+        ctx.beginPath();
+        ctx.moveTo(-27, 4);
+        ctx.quadraticCurveTo(-18, -5, -4, -5);
+        ctx.lineTo(16, -4);
+        ctx.quadraticCurveTo(24, -4, 24, 3);
+        ctx.quadraticCurveTo(23, 8, 12, 9);
+        ctx.lineTo(-16, 8);
+        ctx.quadraticCurveTo(-24, 7, -27, 4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#9c0427";
+        ctx.beginPath();
+        ctx.moveTo(-20, 6);
+        ctx.lineTo(14, 6);
+        ctx.quadraticCurveTo(22, 6, 23, 3);
+        ctx.quadraticCurveTo(22, 8, 12, 9);
+        ctx.lineTo(-16, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#ff1f52";
+        ctx.beginPath();
+        ctx.moveTo(-8, -5); ctx.lineTo(4, -15); ctx.lineTo(17, -14); ctx.lineTo(9, -4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#8a0422";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.strokeStyle = "#ff6b8a";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(2, -4); ctx.lineTo(9, -12);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff3864";
+        ctx.beginPath();
+        ctx.moveTo(-4, 2); ctx.lineTo(8, 2); ctx.lineTo(3, 7); ctx.lineTo(-9, 7);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(11, -1); ctx.lineTo(16, 4);
+        ctx.moveTo(16, -1); ctx.lineTo(11, 4);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ff5c7c";
+        ctx.beginPath();
+        ctx.ellipse(25, 2, 2.5, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const spin = (performance.now() / 32) % (Math.PI * 2);
+        const bladeH = 11 + Math.sin(spin) * 4;
+        ctx.strokeStyle = "rgba(255, 110, 140, 0.9)";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(26, 2 - bladeH); ctx.lineTo(26, 2 + bladeH);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawSunburst(w, h) {
+        const cx = 0;
+        const cy = h;
+        const maxR = Math.hypot(w, h) * 1.25;
+
+        ctx.save();
+        ctx.fillStyle = "#0e0e0e";
+        ctx.fillRect(0, 0, w, h);
+
+        const glow = ctx.createRadialGradient(w * 0.45, h * 0.52, 10, w * 0.45, h * 0.52, Math.max(w, h) * 0.55);
+        glow.addColorStop(0, "rgba(35, 118, 168, 0.32)");
+        glow.addColorStop(0.6, "rgba(18, 52, 74, 0.14)");
+        glow.addColorStop(1, "rgba(14, 14, 14, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.translate(cx, cy);
+        ctx.rotate(rayAngle);
+        const rayCount = 24;
+        const step = (Math.PI * 2) / rayCount;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.026)";
+        for (let i = 0; i < rayCount; i += 2) {
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, maxR, i * step, (i + 1) * step);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawFlight(w, h, progress, crashedOffset) {
+        const padLeft = 20;
+        const padBottom = 20;
+        const maxX = Math.max(10, w - 64);
+        const maxY = Math.max(10, h - 54);
+
+        const clamped = Math.min(1, progress);
+        const targetX = padLeft + maxX * Math.pow(clamped, 0.8);
+        const targetY = h - padBottom - maxY * Math.pow(clamped, 1.32);
+
+        if (phase === "FLYING" || phase === "CRASHED") {
+          const ctrlX = padLeft + (targetX - padLeft) * 0.55;
+          const ctrlY = h - padBottom;
+
+          const grad = ctx.createLinearGradient(0, targetY, 0, h - padBottom);
+          grad.addColorStop(0, "rgba(229, 5, 57, 0.44)");
+          grad.addColorStop(1, "rgba(140, 0, 28, 0.1)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, h - padBottom);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, targetX, targetY);
+          ctx.lineTo(targetX, h - padBottom);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#e50539";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(padLeft, h - padBottom);
+          ctx.quadraticCurveTo(ctrlX, ctrlY, targetX, targetY);
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(52, 180, 255, 0.42)";
+          for (let i = 1; i <= 5; i++) {
+            const dy = h - padBottom - (maxY / 5) * i;
+            ctx.beginPath();
+            ctx.arc(8, dy, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+          for (let i = 1; i <= 6; i++) {
+            const dx = padLeft + (maxX / 6) * i;
+            ctx.beginPath();
+            ctx.arc(dx, h - 8, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (phase === "FLYING") {
+          const tilt = -0.08 - clamped * 0.2;
+          drawPlane(targetX, targetY, tilt);
+        } else if (phase === "CRASHED") {
+          drawPlane(targetX + crashedOffset * 1.4, targetY - crashedOffset * 0.7, -0.45);
+        }
+      }
+
+      function updatePanelUI(i) {
+        const p = panels[i];
+        const btn = document.getElementById(`actionBtn-${i}`);
+        const sub = document.getElementById(`actionSub-${i}`);
+        btn.className = "action-btn";
+        if (p.state === "IDLE") {
+          btn.querySelector("span").textContent = "BET";
+          sub.textContent = `${formatINR(p.amount)} INR`;
+        } else if (p.state === "QUEUED") {
+          btn.classList.add("waiting-bet");
+          btn.querySelector("span").textContent = "CANCEL";
+          sub.textContent = "Waiting...";
+        } else if (p.state === "ACTIVE") {
+          btn.classList.add("cashout");
+          btn.querySelector("span").textContent = "CASH OUT";
+          sub.textContent = `${formatINR(p.betAmount * multiplier)} INR`;
+        }
+      }
+
+      function cashOutPanel(i) {
+        const p = panels[i];
+        if (p.state !== "ACTIVE" || phase !== "FLYING") return;
+
+        const winMult = multiplier;
+        const winAmount = parseFloat((p.betAmount * winMult).toFixed(2));
+        setSharedBalance(getSharedBalance() + winAmount);
+
+        p.state = "IDLE";
+        p.cashedOut = true;
+
+        myBets.unshift({
+          amount: p.betAmount,
+          mult: winMult,
+          won: true,
+          cashOut: winAmount
+        });
+
+        showAvToast(`You won ${formatINR(winAmount)} INR (${winMult.toFixed(2)}x)!`);
+        updatePanelUI(i);
+        if (activeSideTab === "my") renderSidebar();
+      }
+
+      function startWaitingPhase() {
+        phase = "WAITING";
+        phaseStartTime = performance.now();
+        multiplier = 1.0;
+        roundId++;
+        crashPoint = generateCrashPoint();
+
+        roundIdText.textContent = `Round ID: ${roundId}`;
+        pingText.textContent = `Ping: ${Math.floor(Math.random() * 80 + 190)}ms`;
+        beforeCrashDisplay.textContent = `${crashPoint.toFixed(2)}x`;
+
+        flewAwayText.style.display = "none";
+        multiplierDisplay.style.display = "none";
+        waitingBox.style.display = "flex";
+        multiplierDisplay.classList.remove("crashed");
+
+        generateBots();
+
+        panels.forEach((p, i) => {
+          const autoBet = document.getElementById(`autoBetEnabled-${i}`).checked;
+          if (autoBet && p.state === "IDLE" && p.amount <= getSharedBalance()) {
+            if (p.amount > MAX_BET) p.amount = MAX_BET;
+            setSharedBalance(getSharedBalance() - p.amount);
+            p.state = "QUEUED";
+          }
+          updatePanelUI(i);
+        });
+      }
+
+      function startFlyingPhase() {
+        phase = "FLYING";
+        phaseStartTime = performance.now();
+        multiplier = 1.0;
+
+        waitingBox.style.display = "none";
+        flewAwayText.style.display = "none";
+        multiplierDisplay.style.display = "block";
+        multiplierDisplay.classList.remove("crashed");
+
+        panels.forEach((p, i) => {
+          if (p.state === "QUEUED") {
+            p.state = "ACTIVE";
+            p.betAmount = p.amount;
+            p.cashedOut = false;
+            updatePanelUI(i);
+          }
+        });
+      }
+
+      function triggerCrash() {
+        phase = "CRASHED";
+        phaseStartTime = performance.now();
+        multiplier = crashPoint;
+
+        multiplierDisplay.textContent = `${crashPoint.toFixed(2)}x`;
+        multiplierDisplay.classList.add("crashed");
+        flewAwayText.style.display = "block";
+
+        history.unshift(crashPoint);
+        if (history.length > 60) history.pop();
+        renderHistory();
+
+        panels.forEach((p, i) => {
+          if (p.state === "ACTIVE") {
+            myBets.unshift({
+              amount: p.betAmount,
+              mult: crashPoint,
+              won: false,
+              cashOut: 0
+            });
+            p.state = "IDLE";
+            updatePanelUI(i);
+          }
+        });
+
+        if (activeSideTab === "my") renderSidebar();
+      }
+
+      function gameLoop(now) {
+        const w = canvasWrapper.clientWidth;
+        const h = canvasWrapper.clientHeight;
+        const isVisible = viewAviator.classList.contains("active") && w > 0 && h > 0;
+
+        rayAngle += 0.0014;
+        if (isVisible) {
+          drawSunburst(w, h);
+        }
+
+        const elapsed = now - phaseStartTime;
+
+        if (phase === "WAITING") {
+          const remaining = Math.max(0, 1 - elapsed / waitingDuration);
+          progressFill.style.width = `${remaining * 100}%`;
+          if (elapsed >= waitingDuration) {
+            startFlyingPhase();
+          }
+        } else if (phase === "FLYING") {
+          const secs = elapsed / 1000;
+          multiplier = Math.exp(secs * 0.052);
+
+          if (multiplier >= crashPoint) {
+            triggerCrash();
+          } else {
+            multiplierDisplay.textContent = `${multiplier.toFixed(2)}x`;
+            const curveProgress = Math.min(1, secs / 14);
+            if (isVisible) drawFlight(w, h, curveProgress, 0);
+
+            bots.forEach((bot) => {
+              if (!bot.cashedOut && multiplier >= bot.target) {
+                bot.cashedOut = true;
+                bot.cashOutMult = multiplier;
+                bot.cashOutINR = bot.amount * multiplier;
+                if (activeSideTab === "all") {
+                  const row = document.getElementById(`bot-row-${bot.id}`);
+                  if (row) {
+                    row.classList.add("won");
+                    row.querySelector(".bot-mult").innerHTML =
+                      `<span class="mult-badge ${pillClass(bot.cashOutMult)}">${bot.cashOutMult.toFixed(2)}x</span>`;
+                    row.querySelector(".bot-cashout").textContent = formatINR(bot.cashOutINR);
+                  }
+                }
+              }
+            });
+
+            panels.forEach((p, i) => {
+              if (p.state === "ACTIVE") {
+                const autoEnabled = document.getElementById(`autoCashEnabled-${i}`).checked;
+                const autoTarget = parseFloat(document.getElementById(`autoCashTarget-${i}`).value) || 2.0;
+                if (autoEnabled && multiplier >= autoTarget) {
+                  cashOutPanel(i);
+                } else {
+                  updatePanelUI(i);
+                }
+              }
+            });
+          }
+        } else if (phase === "CRASHED") {
+          const secs = Math.min(1, elapsed / crashedDuration);
+          if (isVisible) drawFlight(w, h, 1, secs * 320);
+          if (elapsed >= crashedDuration) {
+            startWaitingPhase();
+          }
+        }
+
+        requestAnimationFrame(gameLoop);
+      }
+
+      historyBarWrap.addEventListener("click", (e) => {
+        if (e.target.closest("#historyToggleBtn")) return;
+        toggleHistoryOverlay();
+      });
+      historyBarWrap.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggleHistoryOverlay();
+        }
+      });
+      historyToggleBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleHistoryOverlay();
+      });
+      historyCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setHistoryOpen(false);
+      });
+      document.addEventListener("click", (e) => {
+        if (!historySection.contains(e.target) && historySection.classList.contains("open")) {
+          setHistoryOpen(false);
+        }
+      });
+
+      viewAviator.querySelectorAll(".panel-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const idx = tab.dataset.panel;
+          const mode = tab.dataset.mode;
+          viewAviator.querySelectorAll(`.panel-tab[data-panel="${idx}"]`).forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(`autoRow-${idx}`).classList.toggle("visible", mode === "auto");
+        });
+      });
+
+      [0, 1].forEach((i) => {
+        const input = document.getElementById(`amount-${i}`);
+        input.addEventListener("input", () => {
+          let val = parseFloat(input.value);
+          if (isNaN(val) || val < MIN_BET) val = MIN_BET;
+          else if (val > MAX_BET) {
+            val = MAX_BET;
+            input.value = MAX_BET.toFixed(2);
+            showAvToast("Maximum bet limit is 8,000.00 INR", true);
+          }
+          panels[i].amount = val;
+          updatePanelUI(i);
+        });
+      });
+
+      viewAviator.querySelectorAll(".spinner-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = parseInt(btn.dataset.panel, 10);
+          const input = document.getElementById(`amount-${i}`);
+          let val = panels[i].amount;
+          if (btn.dataset.action === "plus") {
+            if (val >= MAX_BET) {
+              showAvToast("Maximum bet limit is 8,000.00 INR", true);
+              return;
+            }
+            val = Math.min(MAX_BET, val + 10);
+          } else {
+            val = Math.max(MIN_BET, val - 10);
+          }
+          panels[i].amount = val;
+          input.value = val.toFixed(2);
+          updatePanelUI(i);
+        });
+      });
+
+      viewAviator.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = parseInt(btn.dataset.panel, 10);
+          const val = Math.min(MAX_BET, parseFloat(btn.dataset.val));
+          panels[i].amount = val;
+          document.getElementById(`amount-${i}`).value = val.toFixed(2);
+          updatePanelUI(i);
+        });
+      });
+
+      viewAviator.querySelectorAll(".action-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = parseInt(btn.dataset.panel, 10);
+          const p = panels[i];
+          if (p.state === "IDLE") {
+            if (p.amount > MAX_BET) {
+              p.amount = MAX_BET;
+              document.getElementById(`amount-${i}`).value = MAX_BET.toFixed(2);
+              updatePanelUI(i);
+              showAvToast("Maximum bet limit is 8,000.00 INR", true);
+              return;
+            }
+            if (p.amount > getSharedBalance()) {
+              showAvToast("Insufficient balance!", true);
+              return;
+            }
+            setSharedBalance(getSharedBalance() - p.amount);
+            p.state = "QUEUED";
+            updatePanelUI(i);
+          } else if (p.state === "QUEUED") {
+            setSharedBalance(getSharedBalance() + p.amount);
+            p.state = "IDLE";
+            updatePanelUI(i);
+          } else if (p.state === "ACTIVE") {
+            cashOutPanel(i);
+          }
+        });
+      });
+
+      viewAviator.querySelectorAll(".sidebar-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          viewAviator.querySelectorAll(".sidebar-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeSideTab = tab.dataset.sideTab;
+          renderSidebar();
+        });
+      });
+
+      viewAviator.querySelectorAll("[data-top-period]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          viewAviator.querySelectorAll("[data-top-period]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTopPeriod = btn.dataset.topPeriod;
+          renderSidebar();
+        });
+      });
+
+      viewAviator.querySelectorAll("[data-top-metric]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          viewAviator.querySelectorAll("[data-top-metric]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      const modal = document.getElementById("howToPlayModal");
+      document.getElementById("howToPlayBtn").addEventListener("click", () => modal.classList.add("open"));
+      document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      window.addEventListener("load", function () {
+        resizeCanvas();
+        updateBalanceUI();
+        renderHistory();
+        startWaitingPhase();
+        startPredictorCycle();
+        requestAnimationFrame(gameLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
